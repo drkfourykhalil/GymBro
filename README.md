@@ -39,3 +39,16 @@ les plus adaptés parmi 56 programmes écrits à l'avance (`js/programmes.js`), 
 - Repères indicatifs : IMC, calories par jour (formule de Mifflin-St Jeor), protéines et eau.
 
 Le profil et le programme choisi sont rangés dans la table `measures` (ligne `programme`) : aucun nouveau SQL à lancer.
+
+## Nutrition
+
+L'onglet Nutrition prépare les repas pour 1 semaine (par défaut), 15 jours ou 1 mois, avec 1 à 5 plats par jour,
+à partir d'une bibliothèque de recettes écrites à l'avance (`js/recettes.js`), sans IA payante.
+
+- Deux façons de faire : GymBro propose des plats variés, ou la personne coche ses ingrédients et GymBro choisit les plats faisables avec (ou ceux où il manque le moins de choses, en le signalant).
+- Régimes et allergies : végétarien, sans porc, sans poisson, sans lactose, sans gluten, sans fruits à coque, sans œuf.
+- Les quantités de chaque plat sont adaptées aux calories du profil de l'onglet Programme (ou à un nombre choisi à la main) ; calories, protéines, glucides et lipides sont calculés à partir des ingrédients.
+- Cheat meal facultatif (1 ou 2 par semaine, le samedi soir et le mercredi soir).
+- « Changer » remplace un plat, « Nouveau plan » refait tout, et la liste de courses additionne les ingrédients, à cocher en magasin.
+
+Les choix et le plan sont rangés dans la table `measures` (ligne `nutrition`) : aucun nouveau SQL à lancer.

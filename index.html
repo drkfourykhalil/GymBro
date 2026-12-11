@@ -234,6 +234,37 @@ details.more summary{min-height:44px;display:flex;align-items:center;font-weight
 body.noscroll{overflow:hidden}
 #pHead .stats{margin-top:12px}
 #sheetBody h3{font:700 22px/1.2 "Barlow Condensed",sans-serif;margin:18px 0 4px}#sheetBody .sh{font-size:28px;margin-top:6px}
+/* Nutrition */
+.ntitle{display:block;font:700 24px/1.15 "Barlow Condensed",sans-serif;margin:4px 0 2px}
+.nbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.nchips{margin-top:14px}
+.nchips button{min-width:62px}
+.ntot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.ntot div{background:var(--card);border-radius:10px;padding:7px 8px}
+.ntot b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.ntot small{display:block;font-size:12px;color:var(--mut);line-height:1.2}
+#sheetBody .ntot div{background:var(--card)}
+.nlist{list-style:none;margin:6px 0 0;padding:0}
+.nmeal{display:flex;align-items:stretch;background:var(--card);border:1.5px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden}
+.nmeal.cheat{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card))}
+.nm{flex:1;display:block;text-align:left;background:none;border:0;padding:11px 12px 11px 14px}
+.nm b{display:block;font:700 20px/1.15 "Barlow Condensed",sans-serif;margin:2px 0}
+.nm small{display:block;color:var(--mut);font-size:14px}
+.nm em{display:block;font-style:normal;font-size:13px;color:var(--red);font-weight:600;margin-top:2px}
+.nsw{flex:none;background:none;border:0;border-left:1.5px solid var(--line);color:var(--blue);font-weight:600;font-size:14px;padding:0 12px;min-width:76px}
+.qo b{display:block;font-size:16px}.qo small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.ning,.nshop{list-style:none;margin:4px 0 0;padding:0}
+.ning li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ning b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ning em{font-style:normal;font-size:12px;font-weight:700;color:var(--red)}
+.nshop button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);min-height:48px;padding:6px 0;font-size:15px}
+.nshop span{flex:1}
+.nshop b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.nshop i{flex:none;width:22px;height:22px;border:2px solid var(--mut);border-radius:6px}
+.nshop [aria-pressed=true] i{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
+.nshop [aria-pressed=true] span,.nshop [aria-pressed=true] b{text-decoration:line-through;color:var(--mut)}
+nav .wrap{grid-template-columns:repeat(6,1fr);padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}
+nav button{font-size:11.5px;padding:0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.pl{transition:none}}
 </style>
@@ -257,6 +288,14 @@ body.noscroll{overflow:hidden}
         <div class="stat"><small>Semaine</small><b id="ph1">–</b></div>
         <div class="stat"><small>Séances faites</small><b id="ph2">–</b></div>
         <div class="stat"><small>Rythme</small><b id="ph3">–</b></div>
+      </div>
+    </div>
+    <div class="sOnly" id="nHead" hidden>
+      <p class="authh">Ma nutrition</p>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat"><small>Calories / jour</small><b id="nh1">–</b></div>
+        <div class="stat"><small>Protéines (g)</small><b id="nh2">–</b></div>
+        <div class="stat"><small>Plats / jour</small><b id="nh3">–</b></div>
       </div>
     </div>
     <div class="sOnly" id="sHead">
@@ -292,6 +331,7 @@ body.noscroll{overflow:hidden}
     <button class="ghost danger" id="delS" style="margin-top:18px">Supprimer cette séance</button>
   </div>
   <div class="wrap" id="vProg" hidden></div>
+  <div class="wrap" id="vNut" hidden></div>
   <div class="wrap" id="vMes" hidden>
     <button class="btn main wide" id="mGo" type="button">+ Noter mes mesures du jour</button>
     <section class="card" id="chartCard">
@@ -345,6 +385,7 @@ body.noscroll{overflow:hidden}
 <nav><div class="wrap">
   <button id="tabS" aria-current="true"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Séance</button>
   <button id="tabP" aria-current="false"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg>Programme</button>
+  <button id="tabN" aria-current="false"><svg viewBox="0 0 24 24"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M12 3c-1.5 1.5-1.5 3.5 0 5M8 5c-1 1-1 2.5 0 3.5M16 5c-1 1-1 2.5 0 3.5"/></svg>Nutrition</button>
   <button id="tabM" aria-current="false"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg>Suivi</button>
   <button id="tabH" aria-current="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</button>
   <button id="tabA" aria-current="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Compte</button>
@@ -354,6 +395,7 @@ body.noscroll{overflow:hidden}
 <script src="js/dessins.js"></script>
 <script src="js/exercices.js"></script>
 <script src="js/programmes.js"></script>
+<script src="js/recettes.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -447,10 +489,10 @@ function histRender(){
   $('hist').innerHTML=ids.length?ids.map(k=>{const s=S.sessions[k];let d=0,t=0,v=0;for(const e of s.ex)for(const x of e.sets){t++;if(x.done){d++;if(!e.u||e.u==='r')v+=num(x.kg)*num(x.reps)}}
     return `<li><button data-open="${esc(k)}"><span class="t">${esc(s.name||'Séance')}<span>${nf(v)} kg</span></span><small>${esc(fmtDay(k))} · ${d}/${t} séries</small><small>${esc(s.ex.map(e=>e.name).filter(Boolean).join(', '))}</small></button></li>`}).join(''):`<li class="empty">Pas encore de séance enregistrée. Ta première apparaîtra ici dès que tu auras modifié la séance du jour.</li>`;
 }
-function show(v){view=v;try{sessionStorage.setItem('gymbro.view',v)}catch(e){}$('vSession').hidden=v!=='s';$('vProg').hidden=v!=='p';$('vMes').hidden=v!=='m';$('vHist').hidden=v!=='h';$('vAcct').hidden=v!=='a';
-  $('sHead').hidden=v==='m'||v==='p';$('mHead').hidden=v!=='m';$('pHead').hidden=v!=='p';
-  for(const [t,k] of [['tabS','s'],['tabP','p'],['tabM','m'],['tabH','h'],['tabA','a']])$(t).setAttribute('aria-current',v===k);
-  if(v==='s'){render()}if(v==='p'){pEdit=false;pShowAll=false;pDraft=null;pRender()}if(v==='m'){mDay=today;mRender()}if(v==='h')histRender();if(v==='a')acctRender();window.scrollTo(0,0)}
+function show(v){view=v;try{sessionStorage.setItem('gymbro.view',v)}catch(e){}$('vSession').hidden=v!=='s';$('vProg').hidden=v!=='p';$('vMes').hidden=v!=='m';$('vNut').hidden=v!=='n';$('vHist').hidden=v!=='h';$('vAcct').hidden=v!=='a';
+  $('sHead').hidden=v==='m'||v==='p'||v==='n';$('mHead').hidden=v!=='m';$('pHead').hidden=v!=='p';$('nHead').hidden=v!=='n';
+  for(const [t,k] of [['tabS','s'],['tabP','p'],['tabN','n'],['tabM','m'],['tabH','h'],['tabA','a']])$(t).setAttribute('aria-current',v===k);
+  if(v==='s'){render()}if(v==='p'){pEdit=false;pShowAll=false;pDraft=null;pRender()}if(v==='n'){nEdit=false;nDraft=null;nDay=null;nRender()}if(v==='m'){mDay=today;mRender()}if(v==='h')histRender();if(v==='a')acctRender();window.scrollTo(0,0)}
 function acctRender(){
   $('acctBox').innerHTML=user?`<small class="note" style="margin:0">Connecté avec</small><b>${esc(user.email)}</b>`:`<b>Pas de compte</b><small class="note" style="margin:0">Les comptes ne sont pas encore activés : tes séances restent sur ce téléphone.</small>`;
   $('logout').hidden=!user;
@@ -486,7 +528,7 @@ $('delS').onclick=()=>{const s=sess(),id=cur;const copy=JSON.parse(JSON.stringif
   toast('Séance supprimée',()=>{S.sessions[id]=copy;gone.delete(id);dirty.add(id);cur=id;clearTimeout(saveT);saveT=setTimeout(flush,600);render()})};
 $('back').onclick=()=>{cur=today;render()};
 $('hist').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;cur=b.dataset.open;show('s');render()});
-$('tabS').onclick=()=>show('s');$('tabP').onclick=()=>show('p');$('tabM').onclick=()=>show('m');$('tabH').onclick=()=>show('h');$('tabA').onclick=()=>show('a');
+$('tabS').onclick=()=>show('s');$('tabP').onclick=()=>show('p');$('tabN').onclick=()=>show('n');$('tabM').onclick=()=>show('m');$('tabH').onclick=()=>show('h');$('tabA').onclick=()=>show('a');
 // ---------- Suivi : mesures du corps et courbes ----------
 // Une mesure par jour : {id:'2026-12-11', v:{w:78.4, bf:18, ...}, note:'', upd}. La ligne 'profil' garde les objectifs : {id:'profil', goals:{w:75}, upd}.
 const MET=[
@@ -544,7 +586,7 @@ async function mPull(){
   }
   for(const k in M.e){if(!remote.has(k)&&!mdirty.has(k))delete M.e[k]}
   for(const id of [...mgone])if(!remote.has(id))mgone.delete(id);
-  monline=true;mPersist();pAfterPull();
+  monline=true;mPersist();pAfterPull();if(view==='n'&&!nEdit)nRender();
   if(view==='m'){const a=document.activeElement;mRender(!a||a===document.body||a.tagName==='BUTTON')}
   if(mdirty.size||mgone.size)await mFlush();else mSync('cloud');
 }
@@ -931,6 +973,192 @@ $('vProg').addEventListener('submit',e=>{
   if(!M.e[today]){M.e[today]={id:today,v:{w:f.w,h:f.h},upd:0};mTouch(today)}
   pRender();window.scrollTo(0,0);
 });
+// ---------- Nutrition ----------
+const ING=window.GB_ING||{},RECS=(window.GB_REC||[]).map(([id,t,n,min,ing,st])=>({id,t,n,min,ing,st}));
+const RK=Object.fromEntries(RECS.map(r=>[r.id,r]));
+const RAY=[['pro','Viandes, poissons, œufs, légumineuses'],['fec','Féculents'],['leg','Légumes'],['fru','Fruits'],['lai','Produits laitiers'],['aut','Autres'],['pla','Placard']];
+const DIET=[['vege','Végétarien'],['porc','Sans porc'],['poisson','Sans poisson ni fruits de mer'],['lactose','Sans lactose'],['gluten','Sans gluten'],['noix','Sans fruits à coque ni arachide'],['oeuf','Sans œuf']];
+const DIET_T={vege:'mf',porc:'k',poisson:'f',lactose:'l',gluten:'g',noix:'n',oeuf:'o'};
+const SLOTS={1:[['rep','Repas du jour',1]],2:[['rep','Déjeuner',.5],['rep','Dîner',.5]],3:[['pdj','Petit-déjeuner',.25],['rep','Déjeuner',.4],['rep','Dîner',.35]],
+  4:[['pdj','Petit-déjeuner',.25],['rep','Déjeuner',.35],['col','Collation',.12],['rep','Dîner',.28]],
+  5:[['pdj','Petit-déjeuner',.22],['col','Collation du matin',.1],['rep','Déjeuner',.3],['col',"Collation de l'après-midi",.1],['rep','Dîner',.28]]};
+const PER_L={7:'1 semaine',15:'15 jours',30:'1 mois'};
+const N_DEF={mode:'auto',n:3,per:7,cheat:1,diet:[],ing:[]};
+let nEdit=false,nDraft=null,nDay=null,nShop='next';
+const nRow=()=>M.e.nutrition||null;
+const nSet=()=>Object.assign({},N_DEF,(nRow()||{}).s||{});
+function nSave(ch){M.e.nutrition=Object.assign({id:'nutrition'},nRow()||{},ch);mTouch('nutrition')}
+const addDays=(id,n)=>{const d=toDate(id);d.setDate(d.getDate()+n);return ymd(d)};
+// Objectif de calories : choisi à la main, sinon calculé avec le profil de l'onglet Programme.
+function nTarget(s){s=s||nSet();const f=pProf(),n=f&&pNeeds(f);if(+s.kcal)return {k:+s.kcal,src:'perso',prot:n&&n.prot};if(n)return {k:n.target,src:'profil',prot:n.prot};return {k:2000,src:'defaut'}}
+const baseCache={};
+function macros(ing){const m={k:0,p:0,c:0,f:0};for(const [i,g] of ing){const x=ING[i];if(!x)continue;m.k+=x[2]*g/100;m.p+=x[3]*g/100;m.c+=x[4]*g/100;m.f+=x[5]*g/100}return m}
+const rBase=r=>baseCache[r.id]||(baseCache[r.id]=macros(r.ing));
+function qRound(i,g){const x=ING[i]||[];
+  if(x[7]){const n=g/x[7];return (x[8]==='c. à soupe'||x[8]==='c. à café'?Math.max(.5,Math.round(n*2)/2):Math.max(1,Math.round(n)))*x[7]}
+  return g<20?Math.max(5,Math.round(g/5)*5):g<200?Math.round(g/5)*5:Math.round(g/10)*10}
+function qText(i,g,shop){const x=ING[i]||[];
+  if(x[7]){const n=Math.round(g/x[7]*2)/2,u=x[8];return fmt1(n)+' '+(n>1&&!u.startsWith('c. ')?u+'s':u)}
+  if(i==='citron')return shop?Math.max(1,Math.ceil(g/60))+' citron'+(g>60?'s':''):(g>=30?'½ citron':'un filet');
+  const ml=i==='lait'||i==='lait_coco';
+  if(g>=1000)return fmt1(g/1000)+(ml?' L':' kg');return nf(shop?Math.ceil(g/10)*10:g)+(ml?' ml':' g')}
+// Un plat adapté : quantités ajustées aux calories prévues pour ce repas (sauf le cheat meal, servi tel quel).
+function meal(rid,kcal){const r=RK[rid];if(!r)return null;const b=rBase(r);const fac=r.t==='cheat'?1:Math.min(2.2,Math.max(.5,kcal/b.k));
+  const ing=r.ing.map(([i,g])=>[i,qRound(i,g*fac)]);return Object.assign({r,ing},macros(ing))}
+function okDiet(r,s){const ban=(s.diet||[]).map(d=>DIET_T[d]||'').join('');return !ban||r.ing.every(([i])=>![...((ING[i]||[])[6]||'')].some(c=>ban.includes(c)))}
+function nMissing(r,s){if(s.mode!=='ing'||r.t==='cheat')return [];const have=new Set(s.ing||[]);return [...new Set(r.ing.map(x=>x[0]).filter(i=>ING[i]&&ING[i][1]!=='pla'&&!have.has(i)))]}
+// Plats possibles pour un type de repas, les mieux adaptés en premier.
+function nPool(t,s){
+  const L=RECS.filter(r=>r.t===t&&okDiet(r,s));if(s.mode!=='ing'||t==='cheat')return L;
+  // Tous les plats faisables avec tes ingrédients ; s'il y en a trop peu, ceux auxquels il manque le moins de choses.
+  const have=new Set(s.ing||[]),need=t==='rep'?6:4;
+  const byMiss=L.map(r=>({r,m:nMissing(r,s).length,u:r.ing.filter(([i])=>have.has(i)).length})).sort((a,b)=>a.m-b.m||b.u-a.u);
+  return byMiss.filter((x,i)=>x.m===0||i<need).map(x=>x.r);
+}
+function nShuffle(L){const f=pProf(),hp=f&&['gras','muscle','force','fessiers'].includes(f.g);
+  return L.map(r=>{const b=rBase(r),d=b.k?b.p*4/b.k:0;return {r,k:Math.random()*(1+(hp?d*2.5:0))}}).sort((a,b)=>b.k-a.k).map(x=>x.r.id)}
+function nGenerate(s){
+  const per=+s.per||7,slots=SLOTS[s.n]||SLOTS[3],Q={},P={};
+  for(const t of ['pdj','rep','col','cheat']){P[t]=nPool(t,s);Q[t]=[]}
+  if(!P.pdj.length)P.pdj=P.col;if(!P.col.length)P.col=P.pdj;
+  const next=(t,used)=>{if(!P[t].length)return '';if(!Q[t].length)Q[t]=nShuffle(P[t]);
+    let k=Q[t].findIndex(id=>!used.includes(id));if(k<0)k=0;return Q[t].splice(k,1)[0]};
+  const d=[];
+  for(let i=0;i<per;i++){
+    const dow=toDate(addDays(today,i)).getDay(),used=[];
+    const ids=slots.map(([t])=>{const id=next(t,used);used.push(id);return id});
+    if((+s.cheat>=1&&dow===6)||(+s.cheat>=2&&dow===3)){let j=-1;slots.forEach(([t],k)=>{if(t==='rep')j=k});if(j>=0&&P.cheat.length){ids[j]=next('cheat',[])}}
+    d.push(ids);
+  }
+  return {start:today,per,n:+s.n||3,d,got:[]};
+}
+function nSlots(plan){return SLOTS[plan.n]||SLOTS[3]}
+function nDayMeals(plan,i,tk){return nSlots(plan).map(([t,l,sh],k)=>{const id=plan.d[i][k];const m=id&&meal(id,tk*sh);return {t,l,k,id,m}})}
+function nTodayIdx(plan){const i=daysBetween(plan.start,today);return i>=0&&i<plan.d.length?i:-1}
+const shortDay=id=>{const d=toDate(id);return d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+' '+d.getDate()};
+// ---- Affichage ----
+function nHeadRender(){const s=nSet(),T=nTarget(s),r=nRow();
+  $('nh1').textContent=nf(T.k);$('nh2').textContent=T.prot?T.prot[0]+'–'+T.prot[1]:'–';$('nh3').textContent=r&&r.plan?String(r.plan.n):String(s.n)}
+function nFormHTML(s){
+  const T=nTarget(Object.assign({},s,{kcal:0}));
+  const b=(k,v,l,cls,on)=>`<button type="button" class="${cls||'qc'}" data-nq="${k}" data-v="${esc(v)}" aria-pressed="${on??String(s[k])===String(v)}">${l}</button>`;
+  const have=new Set(s.ing||[]);
+  const ingBox=RAY.filter(([c])=>c!=='pla').map(([c,l])=>`<span class="fl" style="margin-top:10px">${esc(l)}</span><div class="qrow">${Object.keys(ING).filter(i=>ING[i][1]===c).map(i=>`<button type="button" class="qc" data-ing="${i}" aria-pressed="${have.has(i)}">${esc(ING[i][0])}</button>`).join('')}</div>`).join('');
+  return `<form class="card" id="nForm" novalidate>
+    <h3>Mes choix</h3>
+    <span class="fl">Comment veux-tu tes plats ?</span>
+    <div class="qcol">${b('mode','auto','<b>Propose-moi des plats</b><small>GymBro choisit des recettes variées pour ton objectif.</small>','qo')}${b('mode','ing','<b>À partir de mes ingrédients</b><small>Tu coches ce que tu as ou ce que tu aimes, GymBro trouve les plats.</small>','qo')}</div>
+    <div id="nIngBox"${s.mode==='ing'?'':' hidden'}>
+      <p class="note sample" style="margin-top:12px">Coche tes ingrédients. On considère que tu as toujours : huile, sel, poivre, épices, ail, oignon, citron et sauce soja. <b id="nIngN">${have.size} choisi${have.size>1?'s':''}</b></p>
+      ${ingBox}
+    </div>
+    <span class="fl">Plats par jour</span>
+    <div class="qrow">${[1,2,3,4,5].map(v=>b('n',v,v===5?'5':String(v))).join('')}</div>
+    <small class="note" id="nSlotsTxt" style="display:block;margin-top:6px">${esc(SLOTS[s.n].map(x=>x[1]).join(', '))}</small>
+    <span class="fl">Recettes pour</span>
+    <div class="qrow">${[7,15,30].map(v=>b('per',v,PER_L[v]+(v===7?' (conseillé)':''))).join('')}</div>
+    <span class="fl">Régime et allergies</span>
+    <div class="qrow">${DIET.map(([v,l])=>b('diet',v,esc(l),'qc',(s.diet||[]).includes(v))).join('')}</div>
+    <span class="fl">Cheat meal (repas plaisir)</span>
+    <div class="qrow">${[[0,'Aucun'],[1,'1 par semaine'],[2,'2 par semaine']].map(([v,l])=>b('cheat',v,l)).join('')}</div>
+    <small class="note" style="display:block;margin-top:6px">Un repas plaisir le samedi soir (et le mercredi si 2) : il aide à tenir sur la durée, sans casser tes progrès.</small>
+    <label class="fl" for="nKcal">Calories par jour</label>
+    <input class="in" id="nKcal" inputmode="numeric" autocomplete="off" value="${esc(+s.kcal||'')}" placeholder="${nf(T.k)}">
+    <small class="note" style="display:block;margin-top:6px">${T.src==='profil'?`Laisse vide pour utiliser ${nf(T.k)} kcal, calculé avec ton profil de l'onglet Programme.`:`Laisse vide pour 2 000 kcal, ou remplis ton profil dans l'onglet Programme pour un calcul adapté à toi.`}</small>
+    <p class="msg err" id="nMsg" hidden></p>
+    <button class="btn main wide" type="submit">${nRow()&&nRow().plan?'Créer un nouveau plan':'Créer mon plan'}</button>
+    ${nRow()&&nRow().plan?'<button class="ghost" type="button" id="nCancel" style="width:100%">Annuler</button>':''}
+  </form>`;
+}
+function mealHTML(x,i){
+  if(!x.m)return `<li class="nmeal"><div class="nm"><span class="pk">${esc(x.l)}</span><b>Aucune recette ne correspond</b><small>Assouplis tes choix (régime, ingrédients) pour avoir des plats ici.</small></div></li>`;
+  const ch=x.m.r.t==='cheat',miss=nMissing(x.m.r,nSet());
+  return `<li class="nmeal${ch?' cheat':''}"><button type="button" class="nm" data-rec="${i}:${x.k}"><span class="pk">${esc(x.l)}${ch?' · Cheat meal':''}</span><b>${esc(x.m.r.n)}</b><small>${nf(x.m.k)} kcal · ${nf(x.m.p)} g protéines · ${x.m.r.min} min</small>${miss.length?`<em>Il te manque : ${esc(miss.map(z=>ING[z][0].toLowerCase()).join(', '))}</em>`:''}</button><button type="button" class="nsw" data-swap="${i}:${x.k}" aria-label="Changer ce plat">Changer</button></li>`;
+}
+function nRender(){
+  nHeadRender();const box=$('vNut'),r=nRow(),s=nSet();
+  const noProf=!pProf()?`<div class="card"><h3>Pour des portions faites pour toi</h3><p class="note" style="margin:4px 0 0">Remplis ton profil dans l'onglet Programme : GymBro calcule tes calories et adapte les quantités de chaque plat.</p><button class="link" type="button" id="nToProg">Remplir mon profil</button></div>`:'';
+  if(!r||!r.plan||nEdit){
+    box.innerHTML=(r&&r.plan?'':`<div class="card"><h3>Tes repas, tout prêts</h3><p class="note" style="margin:4px 0 0">Choisis combien de plats par jour, pour combien de temps, et GymBro te propose ${RECS.filter(x=>x.t!=='cheat').length} recettes adaptées à ton objectif, avec les quantités et la liste de courses.</p></div>`)+(r&&r.plan?'':noProf)+nFormHTML(nDraft||s);return}
+  const p=r.plan,T=nTarget(s),last=addDays(p.start,p.d.length-1),ti=nTodayIdx(p);
+  if(nDay==null||nDay>=p.d.length)nDay=ti>=0?ti:0;
+  const over=today>last,dayId=addDays(p.start,nDay),meals=nDayMeals(p,nDay,T.k);
+  const tot=meals.reduce((a,x)=>{if(x.m){a.k+=x.m.k;a.p+=x.m.p;a.c+=x.m.c;a.f+=x.m.f}return a},{k:0,p:0,c:0,f:0});
+  const one=p.n===1?`<p class="note">Un seul plat par jour : difficile de couvrir tous tes besoins. Ajoute une collation (skyr, fruits, amandes) si tu as faim.</p>`:'';
+  box.innerHTML=`<section class="card">
+      <span class="pk">${s.mode==='ing'?'À partir de tes ingrédients':'Plats proposés par GymBro'}</span>
+      <b class="ntitle">Du ${esc(fmtShort(p.start))} au ${esc(fmtShort(last))}</b>
+      <small class="note" style="display:block;margin:0">${p.n} plat${p.n>1?'s':''} par jour · objectif ${nf(T.k)} kcal${(s.diet||[]).length?' · '+esc(s.diet.map(d=>DIET.find(x=>x[0]===d)[1].toLowerCase()).join(', ')):''}</small>
+      ${over?`<p class="note sample">Ton plan est terminé. Crée le suivant en un clic, avec les mêmes choix.</p>`:''}
+      <div class="nbtns"><button class="btn${over?'':' main'}" type="button" id="nShopBtn">Liste de courses</button><button class="btn${over?' main':''}" type="button" id="nRegen">Nouveau plan</button></div>
+      <button class="link" type="button" id="nEditBtn">Modifier mes choix</button>
+    </section>
+    <div class="chips nchips" role="group" aria-label="Jour">${p.d.map((_,i)=>{const id=addDays(p.start,i);return `<button type="button" data-day="${i}" aria-pressed="${i===nDay}">${i===ti?'Auj.':esc(shortDay(id))}</button>`}).join('')}</div>
+    <h2 style="margin-top:10px">${esc(fmtDay(dayId).replace(/^./,c=>c.toUpperCase()))}</h2>
+    <div class="ntot"><div><b>${nf(tot.k)}</b><small>kcal / ${nf(T.k)}</small></div><div><b>${nf(tot.p)} g</b><small>protéines${T.prot?' / '+T.prot[0]+'–'+T.prot[1]:''}</small></div><div><b>${nf(tot.c)} g</b><small>glucides</small></div><div><b>${nf(tot.f)} g</b><small>lipides</small></div></div>
+    <ul class="nlist">${meals.map(x=>mealHTML(x,nDay)).join('')}</ul>
+    ${one}
+    <p class="note">Touche un plat pour voir les ingrédients et la recette. Les quantités sont calculées pour ton objectif de calories : pèse les féculents crus ou secs.</p>
+    ${noProf}`;
+  const c=box.querySelector('.nchips [aria-pressed=true]');if(c)c.scrollIntoView({block:'nearest',inline:'center'});
+}
+function recSheet(i,k){
+  const p=nRow().plan,T=nTarget(),sl=nSlots(p)[k],m=meal(p.d[i][k],T.k*sl[2]);if(!m)return;
+  const ch=m.r.t==='cheat',miss=nMissing(m.r,nSet());
+  openSheet(`<span class="pk">${esc(sl[1])} · ${esc(fmtDay(addDays(p.start,i)))}</span><h3 class="sh">${esc(m.r.n)}</h3><p class="note" style="margin:0">${m.r.min} min · 1 portion</p>
+    ${ch?`<p class="note sample"><b>Cheat meal :</b> profite sans culpabiliser, puis reprends normalement au repas suivant. Une seule fois ne fait pas grossir.</p>`:''}
+    <div class="ntot" style="margin-top:12px"><div><b>${nf(m.k)}</b><small>kcal</small></div><div><b>${nf(m.p)} g</b><small>protéines</small></div><div><b>${nf(m.c)} g</b><small>glucides</small></div><div><b>${nf(m.f)} g</b><small>lipides</small></div></div>
+    <h3>Ingrédients</h3><ul class="ning">${m.ing.map(([z,g])=>`<li><span>${esc(ING[z][0])}${miss.includes(z)?' <em>à acheter</em>':''}</span><b>${esc(qText(z,g))}</b></li>`).join('')}</ul>
+    <p class="note" style="margin-top:4px">Plus sel, poivre et épices à ton goût.${ch?'':` Quantités prévues pour environ ${nf(T.k*sl[2])} kcal à ce repas.`}</p>
+    <h3>Préparation</h3><ol class="how">${m.r.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+    <button class="btn wide" type="button" data-swap="${i}:${k}">Changer ce plat</button>`);
+}
+function nSwap(i,k){
+  const r=nRow(),p=JSON.parse(JSON.stringify(r.plan)),s=nSet(),t=nSlots(p)[k][0],curId=p.d[i][k],ty=(RK[curId]||{}).t||t;
+  const near=new Set();for(let j=Math.max(0,i-2);j<=Math.min(p.d.length-1,i+2);j++)p.d[j].forEach(x=>near.add(x));
+  const L=nPool(ty,s).map(x=>x.id).filter(x=>x!==curId);if(!L.length){toast('Pas d\'autre plat possible avec tes choix.',null);return}
+  const fresh=L.filter(x=>!near.has(x)),pick=(fresh.length?fresh:L)[Math.floor(Math.random()*(fresh.length?fresh:L).length)];
+  p.d[i][k]=pick;nSave({plan:p});toast('Plat changé : '+RK[pick].n,()=>{const q=JSON.parse(JSON.stringify(nRow().plan));q.d[i][k]=curId;nSave({plan:q});nRender();if(!$('sheet').hidden)recSheet(i,k)});
+}
+function shopSheet(){
+  const p=nRow().plan,T=nTarget(),ti=nTodayIdx(p),from=ti>=0?ti:0,to=nShop==='all'||p.d.length<=7?p.d.length:Math.min(p.d.length,from+7);
+  const sum={};for(let i=from;i<to;i++)for(const x of nDayMeals(p,i,T.k))if(x.m)for(const [z,g] of x.m.ing)sum[z]=(sum[z]||0)+g;
+  const got=new Set(p.got||[]);
+  const seg=p.d.length>7?`<div class="seg" role="group" aria-label="Période" style="margin:10px 0 4px"><button type="button" data-shop="next" aria-pressed="${nShop!=='all'}">${ti>=0?'7 prochains jours':'7 premiers jours'}</button><button type="button" data-shop="all" aria-pressed="${nShop==='all'}">Tout le plan</button></div>`:'';
+  const ins=RAY.map(([c,l])=>{const L=Object.keys(sum).filter(z=>ING[z][1]===c).sort((a,b)=>ING[a][0].localeCompare(ING[b][0],'fr'));if(!L.length)return '';
+    return `<h3>${esc(l)}</h3><ul class="nshop">${L.map(z=>`<li><button type="button" data-got="${z}" aria-pressed="${got.has(z)}"><i></i><span>${esc(ING[z][0])}</span><b>${esc(qText(z,sum[z],1))}</b></button></li>`).join('')}</ul>`}).join('');
+  openSheet(`<h3 class="sh">Liste de courses</h3><p class="note" style="margin:0">Du ${esc(fmtShort(addDays(p.start,from)))} au ${esc(fmtShort(addDays(p.start,to-1)))} · ${to-from} jour${to-from>1?'s':''}. Coche ce que tu as déjà dans ton panier.</p>${seg}${ins||'<p class="note">Rien à acheter.</p>'}`);
+}
+$('vNut').addEventListener('click',e=>{
+  const q=e.target.closest('[data-nq]');
+  if(q){const k=q.dataset.nq,v=q.dataset.v;nDraft=nDraft||Object.assign({},nSet());
+    if(k==='diet'){const a=new Set(nDraft.diet||[]);a.has(v)?a.delete(v):a.add(v);nDraft.diet=[...a]}else nDraft[k]=k==='mode'?v:+v;
+    document.querySelectorAll(`[data-nq="${k}"]`).forEach(b=>b.setAttribute('aria-pressed',k==='diet'?(nDraft.diet||[]).includes(b.dataset.v):String(nDraft[k])===b.dataset.v));
+    if(k==='mode')$('nIngBox').hidden=v!=='ing';if(k==='n')$('nSlotsTxt').textContent=SLOTS[+v].map(x=>x[1]).join(', ');return}
+  const g=e.target.closest('[data-ing]');
+  if(g){nDraft=nDraft||Object.assign({},nSet());const a=new Set(nDraft.ing||[]),v=g.dataset.ing;a.has(v)?a.delete(v):a.add(v);nDraft.ing=[...a];g.setAttribute('aria-pressed',a.has(v));$('nIngN').textContent=a.size+' choisi'+(a.size>1?'s':'');return}
+  const d=e.target.closest('[data-day]');if(d){nDay=+d.dataset.day;nRender();return}
+  const rc=e.target.closest('[data-rec]');if(rc){const [i,k]=rc.dataset.rec.split(':').map(Number);recSheet(i,k);return}
+  const sw=e.target.closest('[data-swap]');if(sw){const [i,k]=sw.dataset.swap.split(':').map(Number);nSwap(i,k);nRender();return}
+  const id=e.target.closest('button')&&e.target.closest('button').id;
+  if(id==='nToProg')show('p');
+  if(id==='nEditBtn'){nEdit=true;nDraft=Object.assign({},nSet());nRender();window.scrollTo(0,0)}
+  if(id==='nCancel'){nEdit=false;nDraft=null;nRender();window.scrollTo(0,0)}
+  if(id==='nRegen'){const old=nRow().plan;nSave({plan:nGenerate(nSet())});nDay=null;nRender();toast('Nouveau plan créé !',()=>{nSave({plan:old});nDay=null;nRender()})}
+  if(id==='nShopBtn')shopSheet();
+});
+$('vNut').addEventListener('submit',e=>{
+  e.preventDefault();const s=Object.assign({},nDraft||nSet());const kv=$('nKcal').value.trim(),k=parseInt(kv.replace(/\s/g,''),10);
+  if(kv&&!(k>=1000&&k<=6000)){$('nMsg').hidden=false;$('nMsg').textContent='Les calories par jour doivent être entre 1 000 et 6 000 (ou laisse la case vide).';return}
+  s.kcal=kv?k:0;
+  if(s.mode==='ing'&&(s.ing||[]).length<3){$('nMsg').hidden=false;$('nMsg').textContent='Coche au moins 3 ingrédients (une protéine, un féculent et un légume, par exemple).';$('nMsg').scrollIntoView({block:'center',behavior:'smooth'});return}
+  nSave({s,plan:nGenerate(s)});nEdit=false;nDraft=null;nDay=null;nRender();window.scrollTo(0,0);toast('Ton plan est prêt !',null);
+});
+$('sheet').addEventListener('click',e=>{
+  const sw=e.target.closest('[data-swap]');if(sw){const [i,k]=sw.dataset.swap.split(':').map(Number);nSwap(i,k);recSheet(i,k);if(view==='n')nRender();return}
+  const sh=e.target.closest('[data-shop]');if(sh){nShop=sh.dataset.shop;shopSheet();return}
+  const g=e.target.closest('[data-got]');if(g){const p=JSON.parse(JSON.stringify(nRow().plan)),a=new Set(p.got||[]),z=g.dataset.got;a.has(z)?a.delete(z):a.add(z);p.got=[...a];nSave({plan:p});g.setAttribute('aria-pressed',a.has(z))}
+});
 // ---------- Comptes (Supabase) ----------
 let mode='in',recovering=false;
 function msg(t,err){$('aMsg').hidden=!t;$('aMsg').textContent=t||'';$('aMsg').classList.toggle('err',!!err)}
@@ -957,8 +1185,8 @@ function frErr(e){const m=String((e&&(e.message||e.error_description))||e||'');
   if(/fetch|network|load failed|offline/i.test(m))return 'Pas de connexion internet. Vérifie ton réseau et réessaie.';
   return 'Erreur : '+m;
 }
-function showAuth(){document.body.classList.add('auth');$('authHead').hidden=false;$('vAuth').hidden=false;['vSession','vProg','vMes','vHist','vAcct'].forEach(x=>$(x).hidden=true);$('mHead').hidden=true;$('pHead').hidden=true;$('timer').classList.remove('on')}
-function hideAuth(){document.body.classList.remove('auth');$('authHead').hidden=true;$('vAuth').hidden=true;let v='s';try{v=sessionStorage.getItem('gymbro.view')||'s'}catch(e){}show(['s','p','m','h','a'].includes(v)?v:'s')}
+function showAuth(){document.body.classList.add('auth');$('authHead').hidden=false;$('vAuth').hidden=false;['vSession','vProg','vNut','vMes','vHist','vAcct'].forEach(x=>$(x).hidden=true);$('mHead').hidden=true;$('pHead').hidden=true;$('nHead').hidden=true;$('timer').classList.remove('on')}
+function hideAuth(){document.body.classList.remove('auth');$('authHead').hidden=true;$('vAuth').hidden=true;let v='s';try{v=sessionStorage.getItem('gymbro.view')||'s'}catch(e){}show(['s','p','n','m','h','a'].includes(v)?v:'s')}
 const here=()=>location.origin+location.pathname;
 $('seg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)authMode(b.dataset.m)});
 $('aForgot').onclick=()=>authMode(mode==='forgot'?'in':'forgot');
