@@ -97,7 +97,7 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:22px 0 4px}
 .tbar i{display:block;height:100%;background:var(--red);width:100%}
 .tbox button{background:#2a2a2a;border:0;border-radius:8px;min-height:40px;padding:0 10px;color:var(--chalk);font-size:15px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
-nav .wrap{display:grid;grid-template-columns:1fr 1fr 1fr}
+nav .wrap{display:grid}
 nav button{background:none;border:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--mut)}
 nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
 nav button[aria-current=true]{color:var(--red)}
@@ -129,6 +129,50 @@ body.auth .sOnly,body.auth nav,body.auth #timer{display:none!important}
 .acct b{display:block;font-size:18px;word-break:break-all}
 .authh{font:700 clamp(32px,9vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:10px 0 4px}
 .authsub{color:#c9c6bf;margin:0}
+body.auth .mOnly{display:none!important}
+nav .wrap{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-top:14px}
+.card h3{font:700 22px/1.2 "Barlow Condensed",sans-serif;margin:0 0 2px}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+.mgrid .fl{margin:10px 0 4px;font-size:14px}
+.mgrid .fl i{font-style:normal;font-weight:400;color:var(--mut)}
+.mgrid .in{height:46px;text-align:center;font-variant-numeric:tabular-nums}
+.mfull{grid-column:1/-1}
+details.more{margin-top:12px;border-top:1px solid var(--line)}
+details.more summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blue);cursor:pointer}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;margin:8px -2px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1.5px solid var(--line);background:var(--field);border-radius:999px;min-height:38px;padding:0 13px;font-size:15px;font-weight:600;color:var(--mut)}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.seg.p4{grid-template-columns:repeat(5,1fr);margin-top:6px}
+.seg.p4 button{min-height:36px;font-size:14px}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px}
+.big b{font:700 40px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.big span{color:var(--mut);font-size:15px}
+.chart{position:relative;margin-top:8px;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ax{font-size:12px;fill:var(--mut);font-variant-numeric:tabular-nums}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ln{fill:none;stroke:var(--blue);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .ar{fill:var(--blue);opacity:.08}
+.chart .dt{fill:var(--blue);stroke:var(--card);stroke-width:2}
+.chart .goal{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 5;opacity:.7}
+.chart .gt{font-size:12px;font-weight:600;fill:var(--ink)}
+.chart .lbl{font:700 15px "Barlow Condensed",sans-serif;fill:var(--ink)}
+.chart .xh{stroke:var(--mut);stroke-width:1}
+.tip{position:absolute;top:0;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 9px;font-size:13px;white-space:nowrap;pointer-events:none;line-height:1.3}
+.tip b{font-size:15px}
+.goalrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px}
+.goalrow .in{width:96px;height:42px;text-align:center}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.kpi div{background:var(--field);border-radius:12px;padding:10px 12px}
+.kpi small{display:block;color:var(--mut);font-size:13px}
+.kpi b{font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.kpi em{display:block;font-style:normal;font-size:13px}
+.mlist{list-style:none;margin:6px 0 0;padding:0}
+.mlist button{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:12px;padding:11px 14px;margin-top:8px}
+.mlist b{font:700 19px/1.2 "Barlow Condensed",sans-serif;display:block}
+.mlist small{color:var(--mut);font-size:14px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.pl{transition:none}}
 </style>
@@ -138,7 +182,15 @@ body.auth .sOnly,body.auth nav,body.auth #timer{display:none!important}
   <div class="wrap">
     <div class="top"><span class="brand">GYM<b>BRO</b></span><span class="day" id="day"></span></div>
     <div id="authHead" class="authOnly" hidden><p class="authh">Ton carnet de muscu</p><p class="authsub">Connecte-toi pour retrouver tes séances sur tous tes appareils.</p></div>
-    <div class="sOnly">
+    <div class="mOnly" id="mHead" hidden>
+      <p class="authh">Mon suivi</p>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat"><small>Poids</small><b id="mh1">–</b></div>
+        <div class="stat"><small>IMC</small><b id="mh2">–</b></div>
+        <div class="stat"><small>Masse grasse</small><b id="mh3">–</b></div>
+      </div>
+    </div>
+    <div class="sOnly" id="sHead">
     <input id="sname" aria-label="Nom de la séance" autocomplete="off">
     <button class="back" id="back">Revenir à aujourd'hui</button>
     <div class="barbell" aria-hidden="true"><div class="shaft"></div><div class="side l" id="pl"></div><div class="collar"></div><div class="gap"></div><div class="collar"></div><div class="side" id="pr"></div></div>
@@ -170,6 +222,39 @@ body.auth .sOnly,body.auth nav,body.auth #timer{display:none!important}
     <div class="tpl" id="tpl"></div>
     <button class="ghost danger" id="delS" style="margin-top:18px">Supprimer cette séance</button>
   </div>
+  <div class="wrap" id="vMes" hidden>
+    <button class="btn main wide" id="mGo" type="button">+ Noter mes mesures du jour</button>
+    <section class="card" id="chartCard">
+      <h3>Mes courbes</h3>
+      <div class="chips" id="mChips" role="group" aria-label="Mesure à afficher"></div>
+      <div class="seg p4" id="mPer" role="group" aria-label="Période"><button type="button" data-p="30" aria-pressed="false">1 mois</button><button type="button" data-p="91" aria-pressed="false">3 mois</button><button type="button" data-p="182" aria-pressed="false">6 mois</button><button type="button" data-p="365" aria-pressed="false">1 an</button><button type="button" data-p="0" aria-pressed="true">Tout</button></div>
+      <div class="big" id="mBig"></div>
+      <div class="chart" id="mChart"></div>
+      <div class="goalrow" id="mGoalRow"><label for="mGoal">Mon objectif :</label><input class="in" id="mGoal" inputmode="decimal" autocomplete="off" placeholder="–"><span id="mGoalU"></span></div>
+    </section>
+    <section class="card" id="kpiCard" hidden>
+      <h3>Mes repères</h3>
+      <div class="kpi" id="mKpi"></div>
+    </section>
+    <form class="card" id="mForm" novalidate>
+      <h3 id="mFormT">Nouvelle mesure</h3>
+      <p class="note" style="margin:2px 0 0">Remplis seulement ce que tu connais. Le mieux : le matin, à jeun, après être passé aux toilettes, sur la même balance.</p>
+      <div class="mgrid">
+        <div class="mfull"><label class="fl" for="mDate">Date</label><input class="in" id="mDate" type="date" style="text-align:left"></div>
+        <div id="mMain" style="display:contents"></div>
+      </div>
+      <details class="more" id="mMoreD"><summary>Mensurations (tours en cm)</summary><div class="mgrid" id="mMore"></div></details>
+      <details class="more" id="mFormD"><summary>Forme et note</summary><div class="mgrid" id="mForme"></div>
+        <label class="fl" for="mNote">Note</label><input class="in" id="mNote" autocomplete="off" placeholder="ex. nouvelle balance, après les vacances…" style="text-align:left">
+      </details>
+      <p class="msg err" id="mMsg" hidden></p>
+      <button class="btn main wide" id="mSave" type="submit">Enregistrer la mesure</button>
+      <button class="ghost danger" type="button" id="mDel" hidden>Supprimer cette mesure</button>
+    </form>
+    <h2>Mes mesures</h2>
+    <ul class="mlist" id="mList"></ul>
+    <p class="sync" id="mSync"></p>
+  </div>
   <div class="wrap" id="vHist" hidden>
     <h2>Historique</h2>
     <p class="note">Touche une séance pour la revoir ou la corriger.</p>
@@ -188,6 +273,7 @@ body.auth .sOnly,body.auth nav,body.auth #timer{display:none!important}
 <div id="toast"><span id="tmsg"></span><button id="undo">Annuler</button></div>
 <nav><div class="wrap">
   <button id="tabS" aria-current="true"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Séance</button>
+  <button id="tabM" aria-current="false"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg>Suivi</button>
   <button id="tabH" aria-current="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</button>
   <button id="tabA" aria-current="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Compte</button>
 </div></nav>
@@ -284,7 +370,10 @@ function histRender(){
   $('hist').innerHTML=ids.length?ids.map(k=>{const s=S.sessions[k];let d=0,t=0,v=0;for(const e of s.ex)for(const x of e.sets){t++;if(x.done){d++;v+=num(x.kg)*num(x.reps)}}
     return `<li><button data-open="${esc(k)}"><span class="t">${esc(s.name||'Séance')}<span>${nf(v)} kg</span></span><small>${esc(fmtDay(k))} · ${d}/${t} séries</small><small>${esc(s.ex.map(e=>e.name).filter(Boolean).join(', '))}</small></button></li>`}).join(''):`<li class="empty">Pas encore de séance enregistrée. Ta première apparaîtra ici dès que tu auras modifié la séance du jour.</li>`;
 }
-function show(v){view=v;$('vSession').hidden=v!=='s';$('vHist').hidden=v!=='h';$('vAcct').hidden=v!=='a';$('tabS').setAttribute('aria-current',v==='s');$('tabH').setAttribute('aria-current',v==='h');$('tabA').setAttribute('aria-current',v==='a');if(v==='h')histRender();if(v==='a')acctRender();window.scrollTo(0,0)}
+function show(v){view=v;try{sessionStorage.setItem('gymbro.view',v)}catch(e){}$('vSession').hidden=v!=='s';$('vMes').hidden=v!=='m';$('vHist').hidden=v!=='h';$('vAcct').hidden=v!=='a';
+  $('sHead').hidden=v==='m';$('mHead').hidden=v!=='m';
+  for(const [t,k] of [['tabS','s'],['tabM','m'],['tabH','h'],['tabA','a']])$(t).setAttribute('aria-current',v===k);
+  if(v==='m'){mDay=today;mRender()}if(v==='h')histRender();if(v==='a')acctRender();window.scrollTo(0,0)}
 function acctRender(){
   $('acctBox').innerHTML=user?`<small class="note" style="margin:0">Connecté avec</small><b>${esc(user.email)}</b>`:`<b>Pas de compte</b><small class="note" style="margin:0">Les comptes ne sont pas encore activés : tes séances restent sur ce téléphone.</small>`;
   $('logout').hidden=!user;
@@ -319,7 +408,191 @@ $('delS').onclick=()=>{const s=sess(),id=cur;const copy=JSON.parse(JSON.stringif
   toast('Séance supprimée',()=>{S.sessions[id]=copy;gone.delete(id);dirty.add(id);cur=id;clearTimeout(saveT);saveT=setTimeout(flush,600);render()})};
 $('back').onclick=()=>{cur=today;render()};
 $('hist').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;cur=b.dataset.open;show('s');render()});
-$('tabS').onclick=()=>show('s');$('tabH').onclick=()=>show('h');$('tabA').onclick=()=>show('a');
+$('tabS').onclick=()=>show('s');$('tabM').onclick=()=>show('m');$('tabH').onclick=()=>show('h');$('tabA').onclick=()=>show('a');
+// ---------- Suivi : mesures du corps et courbes ----------
+// Une mesure par jour : {id:'2026-12-11', v:{w:78.4, bf:18, ...}, note:'', upd}. La ligne 'profil' garde les objectifs : {id:'profil', goals:{w:75}, upd}.
+const MET=[
+  {k:'w',l:'Poids',u:'kg',g:'main',min:20,max:400},
+  {k:'h',l:'Taille',u:'cm',g:'main',min:80,max:250},
+  {k:'bf',l:'Masse grasse',u:'%',g:'main',min:2,max:75},
+  {k:'mm',l:'Masse musculaire',u:'kg',g:'main',min:5,max:200},
+  {k:'water',l:'Eau',u:'%',g:'main',min:20,max:85},
+  {k:'vf',l:'Graisse viscérale',u:'indice',g:'main',min:1,max:60},
+  {k:'waist',l:'Tour de taille',u:'cm',g:'more',min:30,max:250},
+  {k:'hip',l:'Tour de hanches',u:'cm',g:'more',min:30,max:250},
+  {k:'chest',l:'Tour de poitrine',u:'cm',g:'more',min:30,max:250},
+  {k:'arm',l:'Tour de bras',u:'cm',g:'more',min:10,max:80},
+  {k:'thigh',l:'Tour de cuisse',u:'cm',g:'more',min:20,max:120},
+  {k:'calf',l:'Tour de mollet',u:'cm',g:'more',min:15,max:80},
+  {k:'rhr',l:'Pouls au repos',u:'bpm',g:'forme',min:25,max:150},
+  {k:'sleep',l:'Sommeil',u:'h',g:'forme',min:0,max:24}
+];
+const MK=Object.fromEntries(MET.map(m=>[m.k,m]));
+const DER={bmi:{k:'bmi',l:'IMC',u:''},fatkg:{k:'fatkg',l:'Graisse (kg)',u:'kg'}};
+const fmt1=(n,d=1)=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const fmtShort=id=>toDate(id).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+let M={e:{}},mLS='gymbro.m.local',mdirty=new Set(),mgone=new Set(),msaveT=null,msaving=false,monline=false,mErr='';
+let mMet='w',mPer=0,mDay=today;
+function mReset(key){mLS=key;M={e:{}};mdirty=new Set();mgone=new Set();try{const p=JSON.parse(localStorage.getItem(key)||'null');if(p&&p.e){M={e:p.e};mdirty=new Set(p.dirty||[]);mgone=new Set(p.gone||[])}}catch(e){}}
+function mPersist(){try{localStorage.setItem(mLS,JSON.stringify({e:M.e,dirty:[...mdirty],gone:[...mgone]}))}catch(e){}}
+function mTouch(id){if(M.e[id])M.e[id].upd=Date.now();mdirty.add(id);mgone.delete(id);mPersist();clearTimeout(msaveT);msaveT=setTimeout(mFlush,500)}
+function mDrop(id){delete M.e[id];mdirty.delete(id);mgone.add(id);mPersist();clearTimeout(msaveT);msaveT=setTimeout(mFlush,500)}
+async function mFlush(){
+  mPersist();
+  if(!user||!monline||msaving)return;
+  msaving=true;
+  const del=[...mgone],put=[...mdirty];
+  try{
+    if(del.length){const {error}=await sb.from('measures').delete().eq('user_id',user.id).in('id',del);if(error)throw error;del.forEach(id=>{if(!M.e[id])mgone.delete(id)})}
+    const rows=put.map(id=>M.e[id]).filter(Boolean).map(x=>({user_id:user.id,id:x.id,data:JSON.parse(JSON.stringify(x)),upd:x.upd||0}));
+    if(rows.length){const {error}=await sb.from('measures').upsert(rows,{onConflict:'user_id,id'});if(error)throw error}
+    for(const id of put){const x=M.e[id];if(!x||rows.some(r=>r.id===id&&r.upd===(x.upd||0)))mdirty.delete(id)}
+    mPersist();mSync('cloud');
+  }catch(e){console.warn(e);mSync('err',e)}
+  msaving=false;
+  if(mdirty.size||mgone.size){clearTimeout(msaveT);msaveT=setTimeout(mFlush,5000)}
+}
+// Récupère les mesures du compte et les fusionne avec celles du téléphone.
+async function mPull(){
+  if(!user)return;
+  const u=user;let res;
+  try{res=await sb.from('measures').select('id,data,upd').eq('user_id',u.id)}catch(e){res={error:e}}
+  if(user!==u)return;
+  if(res.error){console.warn(res.error);monline=false;mSync('err',res.error);setTimeout(mPull,20000);return}
+  const remote=new Set();
+  for(const r of res.data||[]){
+    remote.add(r.id);if(mgone.has(r.id)||!r.data)continue;const c=M.e[r.id],ru=r.upd||0,cu=c?(c.upd||0):-1;
+    if(!c||ru>cu||(ru===cu&&!mdirty.has(r.id))){M.e[r.id]=Object.assign({},r.data,{id:r.id});mdirty.delete(r.id)}
+  }
+  for(const k in M.e){if(!remote.has(k)&&!mdirty.has(k))delete M.e[k]}
+  for(const id of [...mgone])if(!remote.has(id))mgone.delete(id);
+  monline=true;mPersist();
+  if(view==='m'){const a=document.activeElement;mRender(!a||a===document.body||a.tagName==='BUTTON')}
+  if(mdirty.size||mgone.size)await mFlush();else mSync('cloud');
+}
+function mSync(m,e){
+  const missing=e&&/measures|PGRST205|42P01|schema cache|does not exist/i.test(String(e.message||e.code||'')+' '+String(e.code||''));
+  mErr=m;
+  $('mSync').textContent=!user?'Mesures enregistrées sur ce téléphone uniquement.':m==='cloud'?'Mesures enregistrées sur ton compte.':missing?"Mesures enregistrées sur ce téléphone. Le rangement « mesures » n'existe pas encore sur ton compte en ligne : elles y partiront dès qu'il sera créé.":"Mesures enregistrées sur ce téléphone. L'envoi en ligne a échoué (pas de réseau ?), nouvel essai automatique.";
+}
+const days=()=>Object.keys(M.e).filter(k=>k!=='profil'&&M.e[k]&&M.e[k].v).sort();
+const goals=()=>(M.e.profil&&M.e.profil.goals)||{};
+// Taille connue à une date : celle du jour, sinon la dernière avant, sinon la première après.
+function heightAt(id){const ds=days();let h=0;for(const d of ds){const v=M.e[d].v.h;if(v){if(d<=id)h=v;else if(!h){h=v;break}}}return h}
+function val(id,k){const v=M.e[id].v;if(k==='bmi'){const h=heightAt(id);return v.w&&h?v.w/((h/100)**2):null}if(k==='fatkg')return v.w&&v.bf?v.w*v.bf/100:null;return v[k]??null}
+function series(k){return days().map(d=>({d,v:val(d,k)})).filter(p=>p.v!=null&&isFinite(p.v))}
+function latest(k){const s=series(k);return s.length?s[s.length-1]:null}
+const metInfo=k=>MK[k]||DER[k];
+const unitTxt=u=>u&&u!=='indice'?(u==='%'?' %':' '+u):'';
+function bmiCat(b){return b<18.5?'maigreur':b<25?'corpulence normale':b<30?'surpoids':'obésité'}
+function mHead(){
+  const w=latest('w'),b=latest('bmi'),f=latest('bf');
+  $('mh1').textContent=w?fmt1(w.v)+' kg':'–';$('mh2').textContent=b?fmt1(b.v):'–';$('mh3').textContent=f?fmt1(f.v)+' %':'–';
+}
+function fieldHTML(m){return `<div><label class="fl" for="mf-${m.k}">${esc(m.l)} <i>${esc(m.u)}</i></label><input class="in" id="mf-${m.k}" data-k="${m.k}" inputmode="decimal" autocomplete="off"></div>`}
+$('mMain').innerHTML=MET.filter(m=>m.g==='main').map(fieldHTML).join('');
+$('mMore').innerHTML=MET.filter(m=>m.g==='more').map(fieldHTML).join('');
+$('mForme').innerHTML=MET.filter(m=>m.g==='forme').map(fieldHTML).join('');
+function mFill(){
+  const ex=M.e[mDay]&&M.e[mDay].v?M.e[mDay]:null;
+  $('mDate').value=mDay;$('mDate').max=today;
+  for(const m of MET){const v=ex?ex.v[m.k]:null;$('mf-'+m.k).value=v!=null?String(v).replace('.',','):''}
+  if(!ex){const h=heightAt(mDay);if(h)$('mf-h').value=String(h).replace('.',',')}
+  $('mNote').value=ex?ex.note||'':'';
+  $('mFormT').textContent=ex?'Mesure du '+fmtDay(mDay):'Nouvelle mesure';
+  $('mSave').textContent=ex?'Mettre à jour':'Enregistrer la mesure';
+  $('mDel').hidden=!ex;
+  if(ex&&MET.some(m=>m.g==='more'&&ex.v[m.k]!=null))$('mMoreD').open=true;
+  if(ex&&(ex.note||MET.some(m=>m.g==='forme'&&ex.v[m.k]!=null)))$('mFormD').open=true;
+  $('mMsg').hidden=true;
+}
+function mRender(fill=true){
+  mHead();
+  const ds=days();
+  // Pastilles : les mesures qui ont au moins une valeur, poids d'abord.
+  const keys=['w','bmi','bf','fatkg','mm','water','vf','waist','hip','chest','arm','thigh','calf','rhr','sleep'].filter(k=>series(k).length);
+  if(!keys.includes(mMet)&&keys.length)mMet=keys[0];
+  $('mChips').innerHTML=keys.map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===mMet}">${esc(metInfo(k).l)}</button>`).join('');
+  document.querySelectorAll('#mPer button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===mPer));
+  $('mPer').hidden=!keys.length;$('mGoalRow').hidden=!keys.length||mMet==='h';
+  drawChart();
+  // Repères
+  const k=[],b=latest('bmi'),w=latest('w'),wa=latest('waist'),f=latest('bf');
+  if(b)k.push(`<div><small>IMC</small><b>${fmt1(b.v)}</b><em>${esc(bmiCat(b.v))}</em></div>`);
+  if(wa){const h=heightAt(wa.d);if(h){const r=wa.v/h;k.push(`<div><small>Tour de taille / taille</small><b>${fmt1(r,2)}</b><em>${r<0.5?'bon (moins de 0,5)':r<0.6?'à surveiller (0,5 à 0,6)':'élevé (plus de 0,6)'}</em></div>`)}}
+  if(w&&f&&w.d===f.d){k.push(`<div><small>Masse grasse</small><b>${fmt1(w.v*f.v/100)} kg</b><em>sur ${fmt1(w.v)} kg</em></div><div><small>Masse maigre</small><b>${fmt1(w.v*(1-f.v/100))} kg</b><em>tout sauf la graisse</em></div>`)}
+  $('mKpi').innerHTML=k.join('');$('kpiCard').hidden=!k.length;
+  // Liste des mesures
+  $('mList').innerHTML=ds.length?ds.slice().reverse().map(d=>{const v=M.e[d].v;const parts=MET.filter(m=>v[m.k]!=null&&m.k!=='h').slice(0,4).map(m=>`${esc(m.l)} ${fmt1(v[m.k])}${esc(unitTxt(m.u))}`);
+    return `<li><button data-d="${esc(d)}"><b>${esc(fmtDay(d))}</b><small>${parts.join(' · ')||'Taille '+fmt1(v.h||0)+' cm'}${M.e[d].note?' · '+esc(M.e[d].note):''}</small></button></li>`}).join(''):`<li class="empty">Pas encore de mesure. Remplis le formulaire ci-dessus : tes courbes apparaîtront dès la deuxième mesure.</li>`;
+  if(fill)mFill();
+  if(!mErr)mSync(user?'wait':'local');
+}
+function niceTicks(lo,hi,n=4){const span=hi-lo||1,raw=span/n,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw);const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let x=a;x<=b+st/2;x+=st)t.push(+x.toFixed(6));return t}
+function drawChart(){
+  const box=$('mChart'),info=metInfo(mMet);
+  if(!info){box.innerHTML='';$('mBig').innerHTML='';return}
+  let pts=series(mMet);
+  if(!pts.length){box.innerHTML='';$('mBig').innerHTML='<span>Ajoute ta première mesure dans le formulaire ci-dessous.</span>';return}
+  if(mPer){const lim=ymd(new Date(Date.now()-mPer*864e5));pts=pts.filter(p=>p.d>=lim)}
+  const u=unitTxt(info.u),goal=goals()[mMet];
+  if(!pts.length){box.innerHTML='<div class="empty">Aucune mesure sur cette période.</div>';$('mBig').innerHTML='';return}
+  const last=pts[pts.length-1],first=pts[0],diff=last.v-first.v;
+  $('mBig').innerHTML=`<b>${fmt1(last.v)}${esc(u)}</b><span>${pts.length>1?`${diff>0?'+':diff<0?'−':''}${fmt1(Math.abs(diff))}${esc(u)} depuis le ${esc(fmtShort(first.d))}`:'le '+esc(fmtShort(last.d))}${goal!=null?` · objectif ${fmt1(goal)}${esc(u)}`:''}</span>`;
+  const W=Math.max(280,box.clientWidth||320),H=210,L=40,R=16,T=14,B=26;
+  const vs=pts.map(p=>p.v);if(goal!=null)vs.push(goal);
+  let lo=Math.min(...vs),hi=Math.max(...vs);const pad=(hi-lo)*0.12||Math.max(1,Math.abs(hi)*0.02);lo-=pad;hi+=pad;
+  const ticks=niceTicks(lo,hi);lo=ticks[0];hi=ticks[ticks.length-1];
+  const t0=toDate(first.d).getTime(),t1=toDate(last.d).getTime();
+  const X=p=>t1===t0?(L+W-R)/2:L+(toDate(p.d).getTime()-t0)/(t1-t0)*(W-L-R);
+  const Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  let g=ticks.map(t=>`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ax" x="${L-6}" y="${Y(t)+4}" text-anchor="end">${fmt1(t)}</text>`).join('');
+  const xl=pts.length>1?[first,last]:[last];
+  g+=xl.map((p,i)=>`<text class="ax" x="${X(p)}" y="${H-6}" text-anchor="${pts.length<2?'middle':i?'end':'start'}">${esc(fmtShort(p.d))}</text>`).join('');
+  if(goal!=null)g+=`<line class="goal" x1="${L}" x2="${W-R}" y1="${Y(goal)}" y2="${Y(goal)}"/><text class="gt" x="${L+4}" y="${Y(goal)-5}">Objectif</text>`;
+  const path=pts.map((p,i)=>(i?'L':'M')+X(p).toFixed(1)+' '+Y(p.v).toFixed(1)).join('');
+  if(pts.length>1)g+=`<path class="ar" d="${path}L${X(last).toFixed(1)} ${H-B}L${X(first).toFixed(1)} ${H-B}Z"/><path class="ln" d="${path}"/>`;
+  g+=pts.length<=40?pts.map(p=>`<circle class="dt" cx="${X(p)}" cy="${Y(p.v)}" r="4.5"/>`).join(''):`<circle class="dt" cx="${X(last)}" cy="${Y(last.v)}" r="4.5"/>`;
+  const prev=pts.length>1?pts[pts.length-2]:null,below=prev&&prev.v>last.v;
+  let ly=below?Y(last.v)+22:Y(last.v)-12;if(ly<T+12)ly=Y(last.v)+22;if(ly>H-B-4)ly=Y(last.v)-12;
+  g+=`<text class="lbl" x="${X(last)}" y="${ly}" text-anchor="${pts.length<2?'middle':'end'}">${fmt1(last.v)}</text>`;
+  g+=`<line class="xh" id="mXh" x1="0" x2="0" y1="${T}" y2="${H-B}" visibility="hidden"/><circle class="dt" id="mXd" r="6" visibility="hidden"/>`;
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe ${esc(info.l)} : ${pts.length} mesures, dernière ${fmt1(last.v)}${esc(u)}">${g}</svg><div class="tip" id="mTip" hidden></div>`;
+  const svg=box.querySelector('svg');
+  const near=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width;let best=pts[0];for(const p of pts)if(Math.abs(X(p)-x)<Math.abs(X(best)-x))best=p;return best};
+  const showTip=e=>{const p=near(e),x=X(p),r=svg.getBoundingClientRect(),s=r.width/W;
+    const xh=$('mXh'),xd=$('mXd'),tip=$('mTip');xh.setAttribute('x1',x);xh.setAttribute('x2',x);xh.setAttribute('visibility','visible');xd.setAttribute('cx',x);xd.setAttribute('cy',Y(p.v));xd.setAttribute('visibility','visible');
+    tip.hidden=false;tip.innerHTML=`<b>${fmt1(p.v)}${esc(u)}</b> · ${esc(fmtShort(p.d))}`;const tw=tip.offsetWidth/2;tip.style.left=Math.min(Math.max(x*s,tw),r.width-tw)+'px';tip.style.top=(Math.max(0,Y(p.v)*s-44))+'px'};
+  const hideTip=()=>{$('mXh').setAttribute('visibility','hidden');$('mXd').setAttribute('visibility','hidden');$('mTip').hidden=true};
+  svg.addEventListener('pointerdown',showTip);svg.addEventListener('pointermove',showTip);svg.addEventListener('pointerleave',hideTip);
+  $('mGoal').value=goal!=null?String(goal).replace('.',','):'';$('mGoalU').textContent=info.u==='indice'?'':info.u;
+}
+$('mChips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;mMet=b.dataset.k;mRender(false)});
+$('mPer').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;mPer=+b.dataset.p;mRender(false)});
+$('mGoal').addEventListener('change',()=>{
+  const raw=$('mGoal').value.trim();const p=M.e.profil||(M.e.profil={id:'profil',goals:{},upd:0});p.goals=p.goals||{};
+  if(!raw)delete p.goals[mMet];else{const n=parseFloat(raw.replace(',','.'));if(!isFinite(n)||n<=0){toast('Objectif non valable',null);return}p.goals[mMet]=n}
+  mTouch('profil');drawChart();
+});
+$('mDate').addEventListener('change',()=>{const v=$('mDate').value;if(/^\d{4}-\d{2}-\d{2}$/.test(v)){mDay=v>today?today:v;mFill()}});
+$('mForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v={},bad=[];
+  for(const m of MET){const raw=$('mf-'+m.k).value.trim();if(!raw)continue;const n=parseFloat(raw.replace(',','.'));if(!isFinite(n)||n<m.min||n>m.max){bad.push(`${m.l} (entre ${m.min} et ${m.max} ${m.u})`);continue}v[m.k]=Math.round(n*100)/100}
+  if(bad.length){$('mMsg').hidden=false;$('mMsg').textContent='Valeur à vérifier : '+bad.join(', ')+'.';return}
+  const onlyH=Object.keys(v).length===1&&v.h!=null&&heightAt(mDay)===v.h&&!(M.e[mDay]&&M.e[mDay].v);
+  if(!Object.keys(v).length||onlyH){$('mMsg').hidden=false;$('mMsg').textContent='Remplis au moins une valeur (par exemple ton poids).';return}
+  const was=!!(M.e[mDay]&&M.e[mDay].v);
+  M.e[mDay]={id:mDay,v,note:$('mNote').value.trim(),upd:0};mTouch(mDay);
+  if(!M.e[mDay].note)delete M.e[mDay].note;
+  if(v[mMet]==null&&v.w!=null)mMet='w';
+  mRender();toast(was?'Mesure mise à jour':'Mesure enregistrée',null);
+  document.getElementById('chartCard').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('mDel').onclick=()=>{const id=mDay,copy=M.e[id];if(!copy)return;mDrop(id);mDay=today;mRender();toast('Mesure supprimée',()=>{M.e[id]=copy;mTouch(id);mDay=id;mRender()})};
+$('mGo').onclick=()=>{mDay=today;mFill();$('mForm').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('mf-w').focus({preventScroll:true}),350)};
+$('mList').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;mDay=b.dataset.d;mFill();$('mForm').scrollIntoView({behavior:'smooth',block:'start'})});
+addEventListener('resize',()=>{if(view==='m')drawChart()});
 // ---------- Comptes (Supabase) ----------
 let mode='in',recovering=false;
 function msg(t,err){$('aMsg').hidden=!t;$('aMsg').textContent=t||'';$('aMsg').classList.toggle('err',!!err)}
@@ -346,8 +619,8 @@ function frErr(e){const m=String((e&&(e.message||e.error_description))||e||'');
   if(/fetch|network|load failed|offline/i.test(m))return 'Pas de connexion internet. Vérifie ton réseau et réessaie.';
   return 'Erreur : '+m;
 }
-function showAuth(){document.body.classList.add('auth');$('authHead').hidden=false;$('vAuth').hidden=false;['vSession','vHist','vAcct'].forEach(x=>$(x).hidden=true);$('timer').classList.remove('on')}
-function hideAuth(){document.body.classList.remove('auth');$('authHead').hidden=true;$('vAuth').hidden=true;show('s')}
+function showAuth(){document.body.classList.add('auth');$('authHead').hidden=false;$('vAuth').hidden=false;['vSession','vMes','vHist','vAcct'].forEach(x=>$(x).hidden=true);$('mHead').hidden=true;$('timer').classList.remove('on')}
+function hideAuth(){document.body.classList.remove('auth');$('authHead').hidden=true;$('vAuth').hidden=true;let v='s';try{v=sessionStorage.getItem('gymbro.view')||'s'}catch(e){}show(['s','m','h','a'].includes(v)?v:'s')}
 const here=()=>location.origin+location.pathname;
 $('seg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)authMode(b.dataset.m)});
 $('aForgot').onclick=()=>authMode(mode==='forgot'?'in':'forgot');
@@ -385,9 +658,10 @@ async function enter(u){
     for(const k in old.sessions){const o=old.sessions[k];if(!o||o.sample||!o.ex)continue;const m=S.sessions[k];if(!m||(o.upd||0)>(m.upd||0)){S.sessions[k]=o;dirty.add(k);moved++}}
     persistLocal();try{localStorage.setItem(LEGACY+'.copie',JSON.stringify(old));localStorage.removeItem(LEGACY)}catch(e){}
   }
+  mReset('gymbro.m.'+u.id);monline=false;mErr='';
   cur=today;hideAuth();render();setSync('wait');
   if(moved)toast(moved>1?moved+' séances de ce téléphone ajoutées à ton compte':'1 séance de ce téléphone ajoutée à ton compte',null);
-  await pull();
+  await Promise.all([pull(),mPull()]);
 }
 // Récupère les séances du compte en ligne et les fusionne avec celles du téléphone.
 async function pull(){
@@ -409,10 +683,10 @@ async function pull(){
   if(dirty.size||gone.size)await flush();else setSync('cloud');
 }
 $('logout').onclick=async()=>{
-  $('logout').disabled=true;clearTimeout(saveT);await flush();
-  const pending=dirty.size||gone.size;
+  $('logout').disabled=true;clearTimeout(saveT);clearTimeout(msaveT);await Promise.all([flush(),mFlush()]);
+  const pending=dirty.size||gone.size||mdirty.size||mgone.size;
   if(pending&&!confirm("Certaines modifications ne sont pas encore envoyées sur ton compte (pas de réseau ?). Elles resteront sur ce téléphone et partiront à ta prochaine connexion. Te déconnecter quand même ?")){$('logout').disabled=false;return}
-  if(!pending)try{localStorage.removeItem(LS)}catch(e){}
+  if(!pending)try{localStorage.removeItem(LS);localStorage.removeItem(mLS)}catch(e){}
   user=null;
   try{await sb.auth.signOut({scope:'local'})}catch(e){}
   location.replace(here());
@@ -431,8 +705,8 @@ $('logout').onclick=async()=>{
     if(y0===null)return;y0=null;
     if(pd<TH){pd=0;P.style.transition='height .2s';setP(0);setTimeout(()=>P.style.transition='',220);return}
     busy=true;P.classList.add('busy');setP(TH);
-    persistLocal();
-    if(user)await Promise.race([flush(),new Promise(r=>setTimeout(r,3000))]);
+    persistLocal();mPersist();
+    if(user)await Promise.race([Promise.all([flush(),mFlush()]),new Promise(r=>setTimeout(r,3000))]);
     location.reload();
   };
   addEventListener('touchend',end);addEventListener('touchcancel',end);
@@ -440,7 +714,7 @@ $('logout').onclick=async()=>{
 // ---------- Démarrage ----------
 if(!sb){
   // Comptes pas encore activés : l'application marche comme avant, séances sur ce téléphone.
-  S=loadLocal(LEGACY)||{sessions:{}};setSync('local');render();
+  S=loadLocal(LEGACY)||{sessions:{}};mReset('gymbro.m.local');setSync('local');render();
 }else{
   showAuth();authMode('in');
   const h=new URLSearchParams(location.hash.slice(1)||location.search.slice(1));

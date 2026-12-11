@@ -1,6 +1,6 @@
 # GymBro
 
-Carnet de musculation pour iPhone : séance du jour, séries (poids, répétitions), minuteur de repos et historique.
+Carnet de musculation pour iPhone : séance du jour, séries (poids, répétitions), minuteur de repos, historique et suivi du corps avec courbes.
 
 ## Comptes
 
@@ -8,6 +8,7 @@ Chaque personne se connecte avec son mail et un mot de passe et retrouve ses sé
 Les comptes et les séances sont gérés par [Supabase](https://supabase.com) (offre gratuite) :
 
 - `supabase/setup.sql` crée la table `sessions`, protégée pour que chacun ne voie que ses séances.
+- `supabase/suivi.sql` crée la table `measures` de l'onglet Suivi, protégée de la même façon.
 - `config.js` contient l'adresse du projet Supabase et sa clé publique (publishable / anon). Jamais la clé secrète.
 - Tant que `config.js` est vide, l'application marche sans compte, avec les séances gardées sur le téléphone.
 - Les séances déjà enregistrées sur un téléphone avant les comptes rejoignent le premier compte qui s'y connecte.
@@ -15,3 +16,11 @@ Les comptes et les séances sont gérés par [Supabase](https://supabase.com) (o
 Tirer l'écran vers le bas recharge l'application.
 
 `vendor/supabase-2.120.0.js` est la bibliothèque officielle supabase-js (licence MIT, voir `vendor/supabase-LICENSE.txt`).
+
+## Suivi
+
+L'onglet Suivi enregistre une mesure par jour : poids, taille, masse grasse, masse musculaire, eau, graisse viscérale,
+mensurations (tours de taille, hanches, poitrine, bras, cuisse, mollet), pouls au repos, sommeil et une note.
+Il calcule l'IMC, le rapport tour de taille / taille, la masse grasse et la masse maigre en kilos,
+et trace la courbe de chaque mesure sur 1 mois, 3 mois, 6 mois, 1 an ou tout, avec un objectif facultatif.
+Tant que la table `measures` n'existe pas, les mesures restent sur le téléphone et partent sur le compte dès qu'elle est créée.
