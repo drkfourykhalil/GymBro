@@ -312,5 +312,7 @@ add('c_doux5',{n:'Cardio doux et mobilité · 5 séances',g:'dos',pl:'ext',k:'mo
     D('Marche','Doux',[x('marche',1,'30',0)]),
     D('Mobilité','Dos et hanches',[x('chat_vache',3,'10',30),x('bird_dog',3,'8',30),x('superman',2,'8',30),x('marche',1,'15',0)])]});
 
+// Numéro fixe de chaque programme (1, 2, 3…), dans l'ordre de ce fichier : ajouter les nouveaux programmes à la fin.
+P.forEach((p,i)=>{p.no=i+1});
 window.GB_PROGS=P;
 })();
