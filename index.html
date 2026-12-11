@@ -97,7 +97,7 @@ h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:22px 0 4px}
 .tbar i{display:block;height:100%;background:var(--red);width:100%}
 .tbox button{background:#2a2a2a;border:0;border-radius:8px;min-height:40px;padding:0 10px;color:var(--chalk);font-size:15px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
-nav .wrap{display:grid;grid-template-columns:1fr 1fr}
+nav .wrap{display:grid;grid-template-columns:1fr 1fr 1fr}
 nav button{background:none;border:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--mut)}
 nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
 nav button[aria-current=true]{color:var(--red)}
@@ -105,6 +105,30 @@ nav button[aria-current=true]{color:var(--red)}
 #toast.on{display:flex}
 #toast button{background:none;border:0;color:var(--red);font-weight:700;min-height:36px;padding:0 8px}
 .sync{font-size:13px;color:var(--mut);text-align:center;margin-top:22px}
+html,body{overscroll-behavior-y:none}
+#ptr{position:fixed;left:0;right:0;top:env(safe-area-inset-top);height:0;display:flex;align-items:flex-end;justify-content:center;z-index:9;pointer-events:none;overflow:hidden}
+#ptr span{display:flex;align-items:center;gap:8px;margin-bottom:10px;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 14px 6px 10px;font-size:14px;font-weight:600;box-shadow:0 4px 14px #0003}
+#ptr svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;transition:transform .15s}
+#ptr.ready svg{transform:rotate(180deg)}
+#ptr.busy svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+body.auth .sOnly,body.auth nav,body.auth #timer{display:none!important}
+.authbox{background:var(--card);border-radius:16px;padding:16px;margin-top:18px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:9px;min-height:42px;font-weight:600;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fl{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+.in{width:100%;height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);padding:0 12px;font-size:17px}
+.in:focus{border-color:var(--blue);outline:none}
+.pw{position:relative}.pw .in{padding-right:72px}
+.pw button{position:absolute;right:4px;top:4px;height:40px;border:0;background:none;color:var(--blue);font-weight:600;padding:0 10px}
+.msg{margin:12px 0 0;padding:10px 12px;border-radius:10px;font-size:15px;background:color-mix(in srgb,var(--blue) 12%,var(--field))}
+.msg.err{background:color-mix(in srgb,var(--red) 14%,var(--field))}
+.link{background:none;border:0;color:var(--blue);font-weight:600;min-height:44px;padding:0;margin-top:6px}
+.acct{background:var(--card);border-radius:14px;padding:14px;margin-top:12px}
+.acct b{display:block;font-size:18px;word-break:break-all}
+.authh{font:700 clamp(32px,9vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:10px 0 4px}
+.authsub{color:#c9c6bf;margin:0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.pl{transition:none}}
 </style>
@@ -113,6 +137,8 @@ nav button[aria-current=true]{color:var(--red)}
 <header>
   <div class="wrap">
     <div class="top"><span class="brand">GYM<b>BRO</b></span><span class="day" id="day"></span></div>
+    <div id="authHead" class="authOnly" hidden><p class="authh">Ton carnet de muscu</p><p class="authsub">Connecte-toi pour retrouver tes séances sur tous tes appareils.</p></div>
+    <div class="sOnly">
     <input id="sname" aria-label="Nom de la séance" autocomplete="off">
     <button class="back" id="back">Revenir à aujourd'hui</button>
     <div class="barbell" aria-hidden="true"><div class="shaft"></div><div class="side l" id="pl"></div><div class="collar"></div><div class="gap"></div><div class="collar"></div><div class="side" id="pr"></div></div>
@@ -121,9 +147,21 @@ nav button[aria-current=true]{color:var(--red)}
       <div class="stat"><small>Volume</small><b id="st2">0 kg</b></div>
       <div class="stat"><small>Exercices</small><b id="st3">0</b></div>
     </div>
+    </div>
   </div>
 </header>
+<div id="ptr" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg><em id="ptrt" style="font-style:normal">Tire pour recharger</em></span></div>
 <main>
+  <div class="wrap" id="vAuth" hidden>
+    <form class="authbox" id="authForm" novalidate>
+      <div class="seg" id="seg"><button type="button" data-m="in" aria-pressed="true">Se connecter</button><button type="button" data-m="up" aria-pressed="false">Créer un compte</button></div>
+      <div id="fEmail"><label class="fl" for="aEmail">Adresse mail</label><input class="in" id="aEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required></div>
+      <div id="fPass"><label class="fl" for="aPass" id="aPassL">Mot de passe</label><div class="pw"><input class="in" id="aPass" type="password" autocomplete="current-password" minlength="6" required><button type="button" id="aShow">Voir</button></div></div>
+      <p class="msg" id="aMsg" hidden></p>
+      <button class="btn main wide" id="aGo" type="submit">Se connecter</button>
+      <button class="link" type="button" id="aForgot">Mot de passe oublié ?</button>
+    </form>
+  </div>
   <div class="wrap" id="vSession">
     <p class="note sample" id="sample" hidden>Séance d'exemple : change les poids, coche tes séries, et elle sera enregistrée dès ta première modification.</p>
     <div id="list"></div>
@@ -131,12 +169,18 @@ nav button[aria-current=true]{color:var(--red)}
     <h2>Ajouter un programme tout prêt</h2>
     <div class="tpl" id="tpl"></div>
     <button class="ghost danger" id="delS" style="margin-top:18px">Supprimer cette séance</button>
-    <p class="sync" id="sync">Connexion…</p>
   </div>
   <div class="wrap" id="vHist" hidden>
     <h2>Historique</h2>
     <p class="note">Touche une séance pour la revoir ou la corriger.</p>
     <ul class="hist" id="hist"></ul>
+  </div>
+  <div class="wrap" id="vAcct" hidden>
+    <h2>Mon compte</h2>
+    <div class="acct" id="acctBox"></div>
+    <p class="sync" id="sync"></p>
+    <button class="btn wide" id="logout">Se déconnecter</button>
+    <p class="note">Astuce : tire l'écran vers le bas pour recharger l'application et récupérer tes séances faites sur un autre appareil.</p>
   </div>
 </main>
 <datalist id="cat"></datalist>
@@ -145,7 +189,10 @@ nav button[aria-current=true]{color:var(--red)}
 <nav><div class="wrap">
   <button id="tabS" aria-current="true"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Séance</button>
   <button id="tabH" aria-current="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</button>
+  <button id="tabA" aria-current="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Compte</button>
 </div></nav>
+<script src="config.js"></script>
+<script src="vendor/supabase-2.120.0.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -165,29 +212,37 @@ const TPL={
 };
 const mkEx=([name,n,reps,kg])=>({id:uid(),name,sets:Array.from({length:n},()=>({kg:String(kg),reps:String(reps),done:false}))});
 const today=ymd(new Date());
-const LS='gymbro.v1';
-let S={sessions:{}};
-try{const raw=localStorage.getItem(LS);if(raw){const p=JSON.parse(raw);if(p&&p.sessions)S=p}}catch(e){}
-let cur=today,view='s',db=null,col=null,dirty=new Set(),gone=new Set(),saveT=null,saving=false;
+const LEGACY='gymbro.v1';
+const CFG=window.GYMBRO_CONFIG||{};
+const sb=(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+let S={sessions:{}},user=null,LS=LEGACY;
+let cur=today,view='s',online=false,dirty=new Set(),gone=new Set(),saveT=null,saving=false;
+function loadLocal(key){try{const p=JSON.parse(localStorage.getItem(key)||'null');if(p&&p.sessions)return p}catch(e){}return null}
 function sess(){
   if(!S.sessions[cur]){S.sessions[cur]=cur===today?{id:cur,name:'Haut du corps',ex:TPL['Haut du corps'].map(mkEx),sample:true,upd:0}:{id:cur,name:'Séance',ex:[],upd:0}}
   return S.sessions[cur];
 }
 function touch(){const s=sess();s.sample=false;s.upd=Date.now();dirty.add(s.id);gone.delete(s.id);$('sample').hidden=true;clearTimeout(saveT);saveT=setTimeout(flush,600)}
-function persistLocal(){try{const keep={sessions:{}};for(const k in S.sessions){if(!S.sessions[k].sample)keep.sessions[k]=S.sessions[k]}localStorage.setItem(LS,JSON.stringify(keep))}catch(e){}}
+function persistLocal(){try{const keep={sessions:{}};for(const k in S.sessions){if(!S.sessions[k].sample)keep.sessions[k]=S.sessions[k]}
+  if(user){keep.dirty=[...dirty];keep.gone=[...gone]}
+  localStorage.setItem(LS,JSON.stringify(keep))}catch(e){}}
+// Envoie au compte en ligne les séances modifiées ou supprimées.
 async function flush(){
   persistLocal();
-  if(!db||saving)return;
+  if(!user||!online||saving)return;
   saving=true;
+  const del=[...gone],put=[...dirty];
   try{
-    for(const id of [...gone]){gone.delete(id);await db.doc(col+'/'+id).delete()}
-    for(const id of [...dirty]){dirty.delete(id);const s=S.sessions[id];if(s&&!s.sample)await db.doc(col+'/'+id).set(JSON.parse(JSON.stringify(s)))}
-    setSync('cloud');
-  }catch(e){setSync('err')}
+    if(del.length){const {error}=await sb.from('sessions').delete().eq('user_id',user.id).in('id',del);if(error)throw error;del.forEach(id=>{if(!S.sessions[id])gone.delete(id)})}
+    const rows=put.map(id=>S.sessions[id]).filter(x=>x&&!x.sample).map(x=>({user_id:user.id,id:x.id,data:JSON.parse(JSON.stringify(x)),upd:x.upd||0}));
+    if(rows.length){const {error}=await sb.from('sessions').upsert(rows,{onConflict:'user_id,id'});if(error)throw error}
+    for(const id of put){const x=S.sessions[id];if(!x||rows.some(r=>r.id===id&&r.upd===(x.upd||0)))dirty.delete(id)}
+    persistLocal();setSync('cloud');
+  }catch(e){console.warn(e);setSync('err')}
   saving=false;
-  if(dirty.size||gone.size)saveT=setTimeout(flush,800);
+  if(dirty.size||gone.size){clearTimeout(saveT);saveT=setTimeout(flush,4000)}
 }
-function setSync(m){$('sync').textContent=m==='cloud'?'Enregistré sur ton compte Claude : tu retrouves tes séances sur tous tes appareils.':m==='err'?'Enregistré sur ce téléphone. La synchro en ligne a échoué, nouvel essai à la prochaine modification.':'Enregistré sur ce téléphone uniquement.'}
+function setSync(m){$('sync').textContent=m==='cloud'?'Tout est enregistré sur ton compte : tu retrouves tes séances sur tous tes appareils.':m==='err'?"Enregistré sur ce téléphone. L'envoi en ligne a échoué (pas de réseau ?), nouvel essai automatique.":m==='wait'?'Récupération de tes séances…':'Enregistré sur ce téléphone uniquement.'}
 function prevOf(name){
   const n=name.trim().toLowerCase();if(!n)return '';
   const ids=Object.keys(S.sessions).filter(k=>k<cur&&!S.sessions[k].sample).sort().reverse();
@@ -229,9 +284,13 @@ function histRender(){
   $('hist').innerHTML=ids.length?ids.map(k=>{const s=S.sessions[k];let d=0,t=0,v=0;for(const e of s.ex)for(const x of e.sets){t++;if(x.done){d++;v+=num(x.kg)*num(x.reps)}}
     return `<li><button data-open="${esc(k)}"><span class="t">${esc(s.name||'Séance')}<span>${nf(v)} kg</span></span><small>${esc(fmtDay(k))} · ${d}/${t} séries</small><small>${esc(s.ex.map(e=>e.name).filter(Boolean).join(', '))}</small></button></li>`}).join(''):`<li class="empty">Pas encore de séance enregistrée. Ta première apparaîtra ici dès que tu auras modifié la séance du jour.</li>`;
 }
-function show(v){view=v;$('vSession').hidden=v!=='s';$('vHist').hidden=v!=='h';$('tabS').setAttribute('aria-current',v==='s');$('tabH').setAttribute('aria-current',v==='h');if(v==='h')histRender();window.scrollTo(0,0)}
+function show(v){view=v;$('vSession').hidden=v!=='s';$('vHist').hidden=v!=='h';$('vAcct').hidden=v!=='a';$('tabS').setAttribute('aria-current',v==='s');$('tabH').setAttribute('aria-current',v==='h');$('tabA').setAttribute('aria-current',v==='a');if(v==='h')histRender();if(v==='a')acctRender();window.scrollTo(0,0)}
+function acctRender(){
+  $('acctBox').innerHTML=user?`<small class="note" style="margin:0">Connecté avec</small><b>${esc(user.email)}</b>`:`<b>Pas de compte</b><small class="note" style="margin:0">Les comptes ne sont pas encore activés : tes séances restent sur ce téléphone.</small>`;
+  $('logout').hidden=!user;
+}
 let undoFn=null,toastT=null;
-function toast(msg,fn){$('tmsg').textContent=msg;undoFn=fn;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').classList.remove('on');undoFn=null},6000)}
+function toast(msg,fn){$('tmsg').textContent=msg;undoFn=fn;$('undo').hidden=!fn;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').classList.remove('on');undoFn=null},6000)}
 $('undo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')};
 let tEnd=0,tLen=90,tInt=null;
 function startTimer(sec){tLen=sec;tEnd=Date.now()+sec*1000;$('timer').classList.add('on');clearInterval(tInt);tInt=setInterval(tick,250);tick()}
@@ -260,28 +319,139 @@ $('delS').onclick=()=>{const s=sess(),id=cur;const copy=JSON.parse(JSON.stringif
   toast('Séance supprimée',()=>{S.sessions[id]=copy;gone.delete(id);dirty.add(id);cur=id;clearTimeout(saveT);saveT=setTimeout(flush,600);render()})};
 $('back').onclick=()=>{cur=today;render()};
 $('hist').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;cur=b.dataset.open;show('s');render()});
-$('tabS').onclick=()=>show('s');$('tabH').onclick=()=>show('h');
-setSync('local');render();
-(async()=>{
-  if(!window.claude||!window.claude.use)return;
+$('tabS').onclick=()=>show('s');$('tabH').onclick=()=>show('h');$('tabA').onclick=()=>show('a');
+// ---------- Comptes (Supabase) ----------
+let mode='in',recovering=false;
+function msg(t,err){$('aMsg').hidden=!t;$('aMsg').textContent=t||'';$('aMsg').classList.toggle('err',!!err)}
+function authMode(m){
+  mode=m;
+  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('seg').hidden=m==='forgot'||m==='reset';
+  $('fEmail').hidden=m==='reset';$('fPass').hidden=m==='forgot';
+  $('aPassL').textContent=m==='reset'?'Nouveau mot de passe (6 caractères minimum)':m==='up'?'Choisis un mot de passe (6 caractères minimum)':'Mot de passe';
+  $('aPass').autocomplete=m==='in'?'current-password':'new-password';
+  $('aGo').textContent={in:'Se connecter',up:'Créer mon compte',forgot:'Recevoir le lien par mail',reset:'Enregistrer le mot de passe'}[m];
+  $('aForgot').textContent=m==='forgot'?'Retour à la connexion':'Mot de passe oublié ?';
+  $('aForgot').hidden=m==='reset';
+  msg('');
+}
+function frErr(e){const m=String((e&&(e.message||e.error_description))||e||'');
+  if(/invalid login/i.test(m))return 'Mail ou mot de passe incorrect.';
+  if(/not confirmed/i.test(m))return "Ton mail n'est pas encore confirmé : touche le lien reçu par mail, puis reviens te connecter.";
+  if(/already registered|already exists/i.test(m))return 'Un compte existe déjà avec ce mail. Connecte-toi avec ton mot de passe.';
+  if(/at least|weak|short|password should/i.test(m))return 'Mot de passe trop court ou trop simple : au moins 6 caractères.';
+  if(/rate limit|too many|security purposes/i.test(m))return "Trop d'essais d'affilée. Attends quelques minutes puis réessaie.";
+  if(/expired|invalid.*(link|token|otp)/i.test(m))return 'Ce lien a expiré ou a déjà servi. Redemande un nouveau lien.';
+  if(/invalid.*email|email.*invalid/i.test(m))return "Cette adresse mail n'est pas valide.";
+  if(/fetch|network|load failed|offline/i.test(m))return 'Pas de connexion internet. Vérifie ton réseau et réessaie.';
+  return 'Erreur : '+m;
+}
+function showAuth(){document.body.classList.add('auth');$('authHead').hidden=false;$('vAuth').hidden=false;['vSession','vHist','vAcct'].forEach(x=>$(x).hidden=true);$('timer').classList.remove('on')}
+function hideAuth(){document.body.classList.remove('auth');$('authHead').hidden=true;$('vAuth').hidden=true;show('s')}
+const here=()=>location.origin+location.pathname;
+$('seg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)authMode(b.dataset.m)});
+$('aForgot').onclick=()=>authMode(mode==='forgot'?'in':'forgot');
+$('aShow').onclick=()=>{const p=$('aPass'),v=p.type==='password';p.type=v?'text':'password';$('aShow').textContent=v?'Cacher':'Voir'};
+$('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const email=$('aEmail').value.trim(),pass=$('aPass').value;
+  if(mode!=='reset'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return msg('Écris une adresse mail valide.',true);
+  if(mode!=='forgot'&&pass.length<6)return msg('Le mot de passe doit faire au moins 6 caractères.',true);
+  $('aGo').disabled=true;msg('Un instant…');
   try{
-    const timeout=new Promise(r=>setTimeout(()=>r(null),10000));
-    const d=await Promise.race([window.claude.use('db'),timeout]);
-    const u=d&&await window.claude.use('user');
-    if(!d||!u)return;
-    const id=await u.id();if(!id)return;
-    col='data/users/'+id;
-    const q=await d.collection(col).get();
-    const remote=new Set();
-    for(const snap of q.docs){const v=snap.data();if(!v||!v.id)continue;remote.add(v.id);const c=S.sessions[v.id];
-      if(!c||c.sample||(v.upd||0)>=(c.upd||0))S.sessions[v.id]=JSON.parse(JSON.stringify(v))}
-    for(const k in S.sessions){const s=S.sessions[k];if(!s.sample&&(!remote.has(k)||dirty.has(k)))dirty.add(k)}
-    db=d;persistLocal();setSync('cloud');
-    const active=document.activeElement;if(!active||active===document.body)render();
-    if(view==='h')histRender();
-    if(dirty.size||gone.size)flush();
-  }catch(e){setSync('local')}
-})();
+    if(mode==='in'){const {error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error;msg('')}
+    else if(mode==='up'){
+      const {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:here()}});if(error)throw error;
+      if(!data.session){
+        if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)throw new Error('already registered');
+        authMode('in');$('aEmail').value=email;$('aPass').value='';
+        msg("Compte créé ! On vient de t'envoyer un mail de confirmation : touche le lien qu'il contient, puis reviens ici et connecte-toi.");
+      }
+    }
+    else if(mode==='forgot'){const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:here()});if(error)throw error;msg('Si un compte existe avec ce mail, tu vas recevoir un lien pour choisir un nouveau mot de passe.')}
+    else if(mode==='reset'){const {data,error}=await sb.auth.updateUser({password:pass});if(error)throw error;recovering=false;$('aPass').value='';authMode('in');if(data&&data.user){await enter(data.user);toast('Nouveau mot de passe enregistré',null)}}
+  }catch(err){console.warn(err);msg(frErr(err),true)}
+  $('aGo').disabled=false;
+});
+// Ouvre la session d'une personne : ses séances à elle, gardées sur ce téléphone et sur son compte.
+async function enter(u){
+  if(user&&user.id===u.id)return;
+  user=u;LS='gymbro.u.'+u.id;
+  const c=loadLocal(LS)||{sessions:{}};
+  S={sessions:c.sessions};dirty=new Set(c.dirty||[]);gone=new Set(c.gone||[]);
+  // Séances enregistrées sur ce téléphone avant la création des comptes : elles rejoignent le premier compte connecté.
+  let moved=0;const old=loadLocal(LEGACY);
+  if(old){
+    for(const k in old.sessions){const o=old.sessions[k];if(!o||o.sample||!o.ex)continue;const m=S.sessions[k];if(!m||(o.upd||0)>(m.upd||0)){S.sessions[k]=o;dirty.add(k);moved++}}
+    persistLocal();try{localStorage.setItem(LEGACY+'.copie',JSON.stringify(old));localStorage.removeItem(LEGACY)}catch(e){}
+  }
+  cur=today;hideAuth();render();setSync('wait');
+  if(moved)toast(moved>1?moved+' séances de ce téléphone ajoutées à ton compte':'1 séance de ce téléphone ajoutée à ton compte',null);
+  await pull();
+}
+// Récupère les séances du compte en ligne et les fusionne avec celles du téléphone.
+async function pull(){
+  if(!user)return;
+  const u=user;
+  let res;try{res=await sb.from('sessions').select('id,data,upd').eq('user_id',u.id)}catch(e){res={error:e}}
+  if(user!==u)return;
+  if(res.error){console.warn(res.error);online=false;setSync('err');setTimeout(pull,15000);return}
+  const remote=new Set();
+  for(const r of res.data||[]){
+    remote.add(r.id);if(gone.has(r.id)||!r.data)continue;const c=S.sessions[r.id],ru=r.upd||0,cu=c?(c.upd||0):-1;
+    if(!c||c.sample||ru>cu||(ru===cu&&!dirty.has(r.id))){S.sessions[r.id]=Object.assign({},r.data,{id:r.id});dirty.delete(r.id)}
+  }
+  for(const k in S.sessions){const x=S.sessions[k];if(!x.sample&&!remote.has(k)&&!dirty.has(k))delete S.sessions[k]} // supprimée depuis un autre appareil
+  for(const id of [...gone])if(!remote.has(id))gone.delete(id);
+  online=true;persistLocal();
+  const a=document.activeElement;if(!a||a===document.body||a.tagName==='BUTTON')render();
+  if(view==='h')histRender();
+  if(dirty.size||gone.size)await flush();else setSync('cloud');
+}
+$('logout').onclick=async()=>{
+  $('logout').disabled=true;clearTimeout(saveT);await flush();
+  const pending=dirty.size||gone.size;
+  if(pending&&!confirm("Certaines modifications ne sont pas encore envoyées sur ton compte (pas de réseau ?). Elles resteront sur ce téléphone et partiront à ta prochaine connexion. Te déconnecter quand même ?")){$('logout').disabled=false;return}
+  if(!pending)try{localStorage.removeItem(LS)}catch(e){}
+  user=null;
+  try{await sb.auth.signOut({scope:'local'})}catch(e){}
+  location.replace(here());
+};
+// ---------- Tirer vers le bas pour recharger ----------
+{
+  let y0=null,pd=0,busy=false;const P=$('ptr'),TH=70;
+  const setP=h=>{P.style.height=h+'px';P.classList.toggle('ready',h>=TH);$('ptrt').textContent=busy?'Rechargement…':h>=TH?'Relâche pour recharger':'Tire pour recharger'};
+  addEventListener('touchstart',e=>{y0=(!busy&&window.scrollY<=0&&e.touches.length===1)?e.touches[0].clientY:null;pd=0},{passive:true});
+  addEventListener('touchmove',e=>{
+    if(y0===null)return;const dy=e.touches[0].clientY-y0;
+    if(dy<=0||window.scrollY>0){if(pd){pd=0;setP(0)}if(window.scrollY>0)y0=null;return}
+    pd=Math.min(dy*.5,110);if(e.cancelable)e.preventDefault();setP(pd);
+  },{passive:false});
+  const end=async()=>{
+    if(y0===null)return;y0=null;
+    if(pd<TH){pd=0;P.style.transition='height .2s';setP(0);setTimeout(()=>P.style.transition='',220);return}
+    busy=true;P.classList.add('busy');setP(TH);
+    persistLocal();
+    if(user)await Promise.race([flush(),new Promise(r=>setTimeout(r,3000))]);
+    location.reload();
+  };
+  addEventListener('touchend',end);addEventListener('touchcancel',end);
+}
+// ---------- Démarrage ----------
+if(!sb){
+  // Comptes pas encore activés : l'application marche comme avant, séances sur ce téléphone.
+  S=loadLocal(LEGACY)||{sessions:{}};setSync('local');render();
+}else{
+  showAuth();authMode('in');
+  const h=new URLSearchParams(location.hash.slice(1)||location.search.slice(1));
+  if(h.get('error_description'))msg(frErr(h.get('error_code')==='otp_expired'?'expired link':h.get('error_description')),true);
+  sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==='PASSWORD_RECOVERY'){recovering=true;user=null;showAuth();authMode('reset');return}
+    if(recovering)return;
+    if(session&&session.user)setTimeout(()=>enter(session.user),0);
+    else if(ev==='SIGNED_OUT'&&user){user=null;location.replace(here())}
+  });
+}
 }
 </script>
 </body>
