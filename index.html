@@ -225,6 +225,7 @@ details.more summary{min-height:44px;display:flex;align-items:center;font-weight
 .pcard button{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
 .pcard b{display:block;font:700 21px/1.15 "Barlow Condensed",sans-serif;margin:2px 0}
 .pcard small{display:block;color:var(--mut);font-size:14px}
+.pm.off{background:var(--field);color:var(--mut)}
 .pm{display:inline-block;margin-top:6px;background:color-mix(in srgb,var(--blue) 14%,var(--field));color:var(--blue);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .qg{margin-top:4px}
 .qrow{display:flex;flex-wrap:wrap;gap:6px}
@@ -1008,11 +1009,11 @@ function qHTML(f){
   </form>`;
 }
 function progMeta(p){return `${p.d} séances / semaine · ${p.min} min · ${p.w} semaines · ${p.lv.map(l=>LV_L[l]).join(' ou ')}`}
-function progCard(p,extra){return `<li class="pcard"><button type="button" data-see="${esc(p.id)}"><span class="pk">${esc(PL_L[p.pl])} · ${esc(G_L[p.g])}</span><b>${esc(p.n)}</b><small>${esc(progMeta(p))}</small>${extra||''}</button></li>`}
+function progCard(p,extra){return `<li class="pcard"><button type="button" data-see="${esc(p.id)}"><span class="pk">Programme ${p.no} · ${esc(PL_L[p.pl])} · ${esc(G_L[p.g])}</span><b>${esc(p.n)}</b><small>${esc(progMeta(p))}</small>${extra||''}</button></li>`}
 function pRender(){
   const f=pProf(),p=pCur(),box=$('vProg');
   $('ph1').textContent=p?`${Math.min(pWeek(),p.w)}/${p.w}`:'–';$('ph2').textContent=p?String(pDone().length):'–';$('ph3').textContent=p?p.d+' / sem.':'–';
-  $('pTitle').textContent=p?p.n:'Mon programme';
+  $('pTitle').textContent=p?`${p.no}. ${p.n}`:'Mon programme';
   if(!f||pEdit){box.innerHTML=(f?'':`<div class="card"><h3>Un programme fait pour toi</h3><p class="note" style="margin:4px 0 0">Chaque séance est détaillée : exercices illustrés, séries, répétitions, temps de repos, échauffement et retour au calme. La difficulté augmente chaque semaine.</p></div>`)+qHTML(pDraft||f||{d:3,min:60,lv:1,act:'sed',med:0,inj:[],pri:'',bar:0,sx:'',w:(latest('w')||{}).v||'',h:heightAt(today)||''});return}
   const n=pNeeds(f);
   const needs=n?`<section class="card"><h3>Mes repères</h3><div class="kpi">
@@ -1028,13 +1029,14 @@ function pRender(){
     box.innerHTML=med+`<h2 style="margin-top:14px">${p?'Changer de programme':'Mes programmes conseillés'}</h2><p class="note" style="margin-top:0">Choisis celui qui te plaît le plus. Touche un programme pour voir toutes ses séances.</p>
       <ul class="plist2">${top.map((r,i)=>progCard(r.p,`<span class="pm">${i===0?'Le plus adapté · ':''}${pct(r.s)} % adapté</span>`)).join('')}</ul>
       <details class="more"><summary>Voir les ${R.length} programmes possibles pour toi</summary><ul class="plist2">${R.slice(3).map(r=>progCard(r.p,`<span class="pm">${pct(r.s)} % adapté</span>`)).join('')}</ul></details>
+      <details class="more"><summary>Voir les ${PROGS.length} programmes, par numéro</summary><ul class="plist2">${PROGS.map(q=>{const r=R.find(x=>x.p===q);return progCard(q,r?`<span class="pm">${pct(r.s)} % adapté</span>`:'<span class="pm off">Demande un autre matériel</span>')}).join('')}</ul></details>
       ${p?'<button class="btn wide" type="button" id="pBack">Garder mon programme actuel</button>':''}`+prof+needs;
     return;
   }
   const w=Math.min(pWeek(),p.w),wi=weekInfo(p,w),nx=pNext(),days=(p.wk?p.wk(w):p.days);
   const over=pWeek()>p.w;
   box.innerHTML=med+`<section class="card">
-      <span class="pk">${esc(PL_L[p.pl])} · ${esc(G_L[p.g])}</span>
+      <span class="pk">Programme ${p.no} · ${esc(PL_L[p.pl])} · ${esc(G_L[p.g])}</span>
       <p style="margin:6px 0 0">${esc(p.desc)}</p>
       <p class="note sample">${over?'Programme terminé, bravo ! Recommence-le avec des charges plus lourdes, ou choisis-en un nouveau.':`<b>Semaine ${w} sur ${p.w} · ${esc(wi.t)}.</b> ${esc(wi.note)}`}</p>
       <button class="btn main wide" type="button" data-go="${nx}">Commencer ${esc(days[nx%days.length].n)} aujourd'hui</button>
@@ -1047,7 +1049,7 @@ function pRender(){
 }
 function pPreview(id){
   const p=PK[id],f=pProf()||{};if(!p)return;const days=p.wk?p.wk(1):p.days;
-  openSheet(`<span class="pk">${esc(PL_L[p.pl])} · ${esc(G_L[p.g])}</span><h3 class="sh">${esc(p.n)}</h3><p class="note" style="margin:0">${esc(progMeta(p))}</p><p>${esc(p.desc)}</p>
+  openSheet(`<span class="pk">Programme ${p.no} sur ${PROGS.length} · ${esc(PL_L[p.pl])} · ${esc(G_L[p.g])}</span><h3 class="sh">${esc(p.n)}</h3><p class="note" style="margin:0">${esc(progMeta(p))}</p><p>${esc(p.desc)}</p>
     <button class="btn main wide" type="button" data-pick="${esc(p.id)}">Choisir ce programme</button>
     <h3 style="margin-top:18px">Les séances (semaine 1, adaptées à ton profil)</h3>
     ${days.map((d,i)=>dayHTML(p,buildDay(p,i,1,f),i,f,false)).join('')}
