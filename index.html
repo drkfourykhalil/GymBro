@@ -133,6 +133,13 @@ body.auth .mOnly{display:none!important}
 nav .wrap{grid-template-columns:repeat(5,1fr)}
 nav button{font-size:12px}
 .card{background:var(--card);border-radius:14px;padding:14px;margin-top:14px}
+.wtog{display:flex;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--line);font-size:16px}
+.wtog input{width:24px;height:24px;flex:none;accent-color:var(--ink)}
+.wtog small{display:block;color:var(--mut);font-size:13px}
+.wbtns{display:grid;gap:8px;margin-top:10px}
+.wbtns .btn{text-align:left}
+.hkrow{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.wok{margin:8px 0 0;padding-left:20px;font-size:15px}.wok li{margin:4px 0}
 .card h3{font:700 22px/1.2 "Barlow Condensed",sans-serif;margin:0 0 2px}
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
 .mgrid .fl{margin:10px 0 4px;font-size:14px}
@@ -357,8 +364,13 @@ nav button{font-size:11.5px;padding:0}
       <details class="more" id="mFormD"><summary>Forme et note</summary><div class="mgrid" id="mForme"></div>
         <label class="fl" for="mNote">Note</label><input class="in" id="mNote" autocomplete="off" placeholder="ex. nouvelle balance, après les vacances…" style="text-align:left">
       </details>
+      <div class="hkrow">
+        <button class="btn wide" type="button" id="hkGet">⌚ Remplir avec Apple Santé</button>
+        <button class="btn wide" type="button" id="hkPaste" hidden>Coller les valeurs reçues de Santé</button>
+      </div>
       <p class="msg err" id="mMsg" hidden></p>
       <button class="btn main wide" id="mSave" type="submit">Enregistrer la mesure</button>
+      <button class="btn wide" type="button" id="hkSend" hidden style="margin-top:8px">⌚ Envoyer vers Apple Santé</button>
       <button class="ghost danger" type="button" id="mDel" hidden>Supprimer cette mesure</button>
     </form>
     <h2>Mes mesures</h2>
@@ -374,7 +386,20 @@ nav button{font-size:11.5px;padding:0}
     <h2>Mon compte</h2>
     <div class="acct" id="acctBox"></div>
     <p class="sync" id="sync"></p>
-    <button class="btn wide" id="logout">Se déconnecter</button>
+    <section class="card" id="wCard">
+      <h3>Apple Watch et Apple Santé</h3>
+      <p class="note" style="margin:2px 0 8px">Tout est gratuit, avec l'application Raccourcis déjà installée sur ton iPhone.</p>
+      <label class="wtog"><input type="checkbox" id="wBeep"><span>Bip à la fin du repos<small>3 petits bips avant la fin, puis un bip pour repartir.</small></span></label>
+      <label class="wtog"><input type="checkbox" id="wAwake"><span>Écran toujours allumé pendant la séance<small>Sur l'onglet Séance, l'iPhone ne se verrouille pas : le minuteur continue.</small></span></label>
+      <div class="wbtns">
+        <button class="btn wide" type="button" data-guide="repos">⌚ Minuteur de repos sur la montre</button>
+        <button class="btn wide" type="button" data-guide="seance">⌚ Enregistrer ma séance avec la montre</button>
+        <button class="btn wide" type="button" data-guide="envoi">Envoyer mes mesures vers Santé</button>
+        <button class="btn wide" type="button" data-guide="import">Récupérer poids et pouls depuis Santé</button>
+        <button class="link" type="button" data-guide="limites">Ce que la montre ne peut pas faire (et pourquoi)</button>
+      </div>
+    </section>
+    <button class="btn wide" id="logout" style="margin-top:14px">Se déconnecter</button>
     <p class="note">Astuce : tire l'écran vers le bas pour recharger l'application et récupérer tes séances faites sur un autre appareil.</p>
   </div>
 </main>
@@ -489,7 +514,7 @@ function histRender(){
   $('hist').innerHTML=ids.length?ids.map(k=>{const s=S.sessions[k];let d=0,t=0,v=0;for(const e of s.ex)for(const x of e.sets){t++;if(x.done){d++;if(!e.u||e.u==='r')v+=num(x.kg)*num(x.reps)}}
     return `<li><button data-open="${esc(k)}"><span class="t">${esc(s.name||'Séance')}<span>${nf(v)} kg</span></span><small>${esc(fmtDay(k))} · ${d}/${t} séries</small><small>${esc(s.ex.map(e=>e.name).filter(Boolean).join(', '))}</small></button></li>`}).join(''):`<li class="empty">Pas encore de séance enregistrée. Ta première apparaîtra ici dès que tu auras modifié la séance du jour.</li>`;
 }
-function show(v){view=v;try{sessionStorage.setItem('gymbro.view',v)}catch(e){}$('vSession').hidden=v!=='s';$('vProg').hidden=v!=='p';$('vMes').hidden=v!=='m';$('vNut').hidden=v!=='n';$('vHist').hidden=v!=='h';$('vAcct').hidden=v!=='a';
+function show(v){view=v;try{sessionStorage.setItem('gymbro.view',v)}catch(e){}$('vSession').hidden=v!=='s';$('vProg').hidden=v!=='p';$('vMes').hidden=v!=='m';$('vNut').hidden=v!=='n';$('vHist').hidden=v!=='h';$('vAcct').hidden=v!=='a';wakeSync();
   $('sHead').hidden=v==='m'||v==='p'||v==='n';$('mHead').hidden=v!=='m';$('pHead').hidden=v!=='p';$('nHead').hidden=v!=='n';
   for(const [t,k] of [['tabS','s'],['tabP','p'],['tabN','n'],['tabM','m'],['tabH','h'],['tabA','a']])$(t).setAttribute('aria-current',v===k);
   if(v==='s'){render()}if(v==='p'){pEdit=false;pShowAll=false;pDraft=null;pRender()}if(v==='n'){nEdit=false;nDraft=null;nDay=null;nRender()}if(v==='m'){mDay=today;mRender()}if(v==='h')histRender();if(v==='a')acctRender();window.scrollTo(0,0)}
@@ -501,10 +526,113 @@ let undoFn=null,toastT=null;
 function toast(msg,fn){$('tmsg').textContent=msg;undoFn=fn;$('undo').hidden=!fn;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').classList.remove('on');undoFn=null},6000)}
 $('undo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')};
 let tEnd=0,tLen=90,tInt=null;
-function startTimer(sec){tLen=sec;tEnd=Date.now()+sec*1000;$('timer').classList.add('on');clearInterval(tInt);tInt=setInterval(tick,250);tick()}
-function tick(){const left=Math.max(0,Math.ceil((tEnd-Date.now())/1000));$('tleft').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('tfill').style.width=(left/tLen*100)+'%';if(!left){clearInterval(tInt);$('tleft').textContent='Go !';setTimeout(()=>{if(Date.now()>=tEnd)$('timer').classList.remove('on')},4000)}}
-$('tplus').onclick=()=>{tEnd+=30000;tLen+=30;tick();clearInterval(tInt);tInt=setInterval(tick,250)};
+function startTimer(sec){audioUnlock();tLast=-1;tLen=sec;tEnd=Date.now()+sec*1000;$('timer').classList.add('on');clearInterval(tInt);tInt=setInterval(tick,250);tick()}
+function tick(){const left=Math.max(0,Math.ceil((tEnd-Date.now())/1000));$('tleft').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('tfill').style.width=(left/tLen*100)+'%';restSound(left);if(!left){clearInterval(tInt);$('tleft').textContent='Go !';setTimeout(()=>{if(Date.now()>=tEnd)$('timer').classList.remove('on')},4000)}}
+$('tplus').onclick=()=>{tEnd+=30000;tLen+=30;tLast=-1;tick();clearInterval(tInt);tInt=setInterval(tick,250)};
 $('tskip').onclick=()=>{clearInterval(tInt);$('timer').classList.remove('on')};
+// ---------- Montre et Apple Santé (gratuit : bip, écran allumé, Raccourcis iOS) ----------
+// Réglages propres au téléphone : localStorage gymbro.watch {beep,awake}.
+const W={beep:true,awake:true};try{Object.assign(W,JSON.parse(localStorage.getItem('gymbro.watch')||'{}'))}catch(e){}
+function wSave(){try{localStorage.setItem('gymbro.watch',JSON.stringify(W))}catch(e){}}
+let actx=null,tLast=-1,wl=null;
+// Le son doit être « débloqué » pendant un toucher (cocher une série) pour pouvoir biper plus tard.
+function audioUnlock(){if(!W.beep)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;actx=new C()}if(actx.state!=='running')actx.resume().catch(()=>{})}catch(e){}}
+function pip(freq,len,vol){if(!W.beep||!actx)return;try{if(actx.state!=='running')actx.resume().catch(()=>{});const t=actx.currentTime+0.02,o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+len);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+len+0.05)}catch(e){}}
+function restSound(left){if(left===tLast)return;tLast=left;if(left>0&&left<=3)pip(880,0.12,0.35);else if(left===0){pip(1320,0.5,0.6);setTimeout(()=>pip(1320,0.5,0.6),600)}}
+// Écran toujours allumé sur l'onglet Séance (API Wake Lock, iPhone avec iOS 18.4 ou plus récent).
+async function wakeOn(){if(wl||document.hidden||!('wakeLock' in navigator))return;try{const l=await navigator.wakeLock.request('screen');if(wl||view!=='s'||!W.awake){l.release().catch(()=>{});return}wl=l;l.addEventListener('release',()=>{if(wl===l)wl=null})}catch(e){}}
+function wakeOff(){const l=wl;wl=null;if(l)l.release().catch(()=>{})}
+function wakeSync(){if(W.awake&&view==='s'&&!document.body.classList.contains('auth')&&!document.hidden)wakeOn();else wakeOff()}
+document.addEventListener('visibilitychange',()=>{wakeSync();if(!document.hidden&&hkWait())$('hkPaste').hidden=false});
+// Lancer un raccourci iOS par son nom, avec du texte en entrée.
+function runShortcut(name,text){location.href='shortcuts://run-shortcut?name='+encodeURIComponent(name)+(text!=null?'&input=text&text='+encodeURIComponent(text):'')}
+const SC_SEND='GymBro vers Santé',SC_GET='Santé vers GymBro';
+function hkWait(){try{return Date.now()-(+sessionStorage.getItem('gymbro.hk')||0)<15*60000}catch(e){return false}}
+// Texte copié par le raccourci « Santé vers GymBro », par ex. « poids=78,4 kg graisse=18 % pouls=56 bpm ».
+function hkParse(t){const out={},R={poids:'w',graisse:'bf',pouls:'rhr'};t=String(t||'').replace(/ /g,' ');
+  for(const k in R){const m=t.match(new RegExp(k+'\\s*[=:]\\s*([0-9]+(?:[.,][0-9]+)?)','i'));if(!m)continue;let n=parseFloat(m[1].replace(',','.'));if(!isFinite(n))continue;
+    if(k==='graisse'&&n>0&&n<1)n*=100;const mk=MK[R[k]];if(n<mk.min||n>mk.max)continue;out[R[k]]=Math.round(n*10)/10}
+  return out}
+function mNote(err,t){$('mMsg').hidden=false;$('mMsg').classList.toggle('err',err);$('mMsg').textContent=t}
+function hkSendShow(){const v=M.e[mDay]&&M.e[mDay].v;$('hkSend').hidden=!(v&&v.w!=null)}
+$('hkGet').onclick=()=>{try{sessionStorage.setItem('gymbro.hk',Date.now())}catch(e){}$('hkPaste').hidden=false;runShortcut(SC_GET)};
+$('hkPaste').onclick=async()=>{
+  let t='';try{t=await navigator.clipboard.readText()}catch(e){mNote(true,"Je n'ai pas pu lire ce que le raccourci a copié. Réessaie et touche « Coller » quand l'iPhone le propose.");return}
+  const v=hkParse(t),keys=Object.keys(v);
+  if(!keys.length){mNote(true,"Rien reçu de Santé. Lance d'abord le raccourci « "+SC_GET+" » avec le bouton au-dessus (voir Compte, Apple Watch et Santé).");return}
+  for(const k of keys)$('mf-'+k).value=String(v[k]).replace('.',',');
+  if(v.rhr!=null)$('mFormD').open=true;
+  try{sessionStorage.removeItem('gymbro.hk')}catch(e){}$('hkPaste').hidden=true;
+  mNote(false,'Reçu de Santé : '+keys.map(k=>MK[k].l.toLowerCase()+' '+fmt1(v[k])+' '+MK[k].u).join(', ')+'. Vérifie puis touche « '+$('mSave').textContent+' ».');
+};
+$('hkSend').onclick=()=>{const v=M.e[mDay]&&M.e[mDay].v;if(!v||v.w==null)return;const d={poids:v.w};if(v.bf!=null)d.graisse=v.bf;runShortcut(SC_SEND,JSON.stringify(d))};
+$('wBeep').checked=W.beep;$('wAwake').checked=W.awake;
+$('wBeep').onchange=()=>{W.beep=$('wBeep').checked;wSave();if(W.beep){audioUnlock();pip(1320,0.3,0.5)}};
+$('wAwake').onchange=()=>{W.awake=$('wAwake').checked;wSave();wakeSync()};
+const SHOT=n=>`<b>« ${esc(n)} »</b>`;
+const GUIDES={
+  repos:['Minuteur de repos sur la montre',`<p class="note" style="margin:0">Après chaque série, un toucher sur la montre lance le repos : elle vibre au poignet quand c'est fini, même avec l'iPhone dans le sac.</p>
+  <h3>1. Créer le raccourci (sur l'iPhone, 2 minutes)</h3><ol class="how">
+  <li>Ouvre l'application <b>Raccourcis</b> (icône bleue et rose, déjà installée).</li>
+  <li>Touche <b>+</b> en haut à droite.</li>
+  <li>Touche le titre en haut, puis <b>Renommer</b>, et écris ${SHOT('Repos 1:30')}.</li>
+  <li>Touche <b>Rechercher des actions</b>, tape <b>minuteur</b> et choisis <b>Démarrer le minuteur</b>.</li>
+  <li>Touche le chiffre bleu et mets <b>90</b>, puis touche l'unité et choisis <b>secondes</b>.</li>
+  <li>Touche le <b>ⓘ</b> en bas de l'écran et active <b>Afficher sur Apple Watch</b>. Touche <b>OK</b>, puis <b>OK</b> en haut.</li></ol>
+  <h3>2. Les autres durées (facultatif)</h3><ol class="how">
+  <li>Dans Raccourcis, appuie longuement sur ${SHOT('Repos 1:30')} et choisis <b>Dupliquer</b>.</li>
+  <li>Ouvre la copie, renomme-la (par ex. ${SHOT('Repos 2:00')}) et change la durée (120 secondes).</li>
+  <li>Fais de même pour 1 minute et 3 minutes si tu veux.</li></ol>
+  <h3>3. Sur la montre</h3><ol class="how">
+  <li>Ouvre l'app <b>Raccourcis</b> sur la montre : tes raccourcis Repos y sont. Touche-en un après ta série.</li>
+  <li>Encore plus rapide : appuie longuement sur le cadran, touche <b>Modifier</b>, va jusqu'aux <b>Complications</b>, touche un emplacement et choisis <b>Raccourcis</b> puis ${SHOT('Repos 1:30')}. Il est alors sur ton cadran, à un toucher.</li></ol>
+  <p class="msg">Le minuteur de la montre et celui de GymBro ne sont pas reliés : utilise celui qui t'arrange (la montre si l'iPhone est rangé, GymBro sinon).</p>`],
+  seance:['Enregistrer ma séance avec la montre',`<p class="note" style="margin:0">L'app <b>Exercice</b> de la montre (déjà installée) mesure ton pouls, tes calories et la durée de ta séance, et les range toute seule dans Apple Santé et dans tes anneaux d'activité.</p>
+  <ol class="how"><li>En arrivant à la salle, ouvre l'app <b>Exercice</b> sur la montre (icône verte avec un bonhomme qui court).</li>
+  <li>Choisis <b>Renforcement musculaire traditionnel</b> (pour un programme cardio, choisis plutôt le cardio que tu fais). La montre compte 3 secondes et démarre.</li>
+  <li>Fais ta séance avec GymBro sur l'iPhone comme d'habitude : coche tes séries, le minuteur de repos se lance.</li>
+  <li>À la fin, sur la montre, balaie l'écran vers la droite et touche <b>Arrêter</b>, puis <b>OK</b>.</li></ol>
+  <p class="msg">GymBro garde le détail (exercices, poids, répétitions) et la montre garde le pouls et les calories : les deux se complètent.</p>`],
+  envoi:['Envoyer mes mesures vers Santé',`<p class="note" style="margin:0">Quand tu notes ton poids dans l'onglet Suivi, le bouton <b>Envoyer vers Apple Santé</b> l'ajoute dans Santé (avec ta masse grasse si tu l'as notée).</p>
+  <h3>1. Créer le raccourci (une seule fois)</h3><ol class="how">
+  <li>Ouvre <b>Raccourcis</b>, touche <b>+</b>, et renomme-le exactement ${SHOT(SC_SEND)} (avec l'accent).</li>
+  <li>Action <b>Obtenir le dictionnaire depuis l'entrée</b> (tape <b>dictionnaire</b> dans la recherche). Touche le mot bleu et choisis <b>Entrée du raccourci</b>. Si une ligne « Recevoir … » apparaît en haut, laisse-la comme elle est.</li>
+  <li>Action <b>Obtenir la valeur du dictionnaire</b> (tape <b>valeur</b>). Touche <b>Clé</b> et écris <b>poids</b>.</li>
+  <li>Action <b>Enregistrer un échantillon de santé</b> (tape <b>échantillon</b>). Type : <b>Poids</b>. Touche la valeur, choisis la variable <b>Valeur du dictionnaire</b>, et l'unité <b>kg</b>.</li>
+  <li>Touche <b>OK</b>. C'est fini pour le poids.</li></ol>
+  <h3>2. Ajouter la masse grasse (facultatif)</h3><ol class="how">
+  <li>Ajoute encore <b>Obtenir la valeur du dictionnaire</b> avec la clé <b>graisse</b>. Touche le mot bleu « Dictionnaire » et choisis le <b>Dictionnaire</b> de l'étape 1.</li>
+  <li>Ajoute l'action <b>Si</b> (tape <b>si</b>) : touche <b>Condition</b> et choisis <b>a une valeur</b>.</li>
+  <li>Ajoute <b>Enregistrer un échantillon de santé</b>, type <b>Masse grasse</b> (pourcentage de graisse corporelle), valeur : la dernière <b>Valeur du dictionnaire</b>. Fais glisser cette action entre <b>Si</b> et <b>Sinon</b>.</li></ol>
+  <h3>3. Utiliser</h3><ol class="how">
+  <li>Onglet <b>Suivi</b> : enregistre ta mesure, puis touche <b>Envoyer vers Apple Santé</b>.</li>
+  <li>La première fois, l'iPhone demande si Raccourcis peut écrire dans Santé : touche <b>Autoriser</b>.</li>
+  <li>Reviens dans GymBro (en haut à gauche, ou en glissant depuis le bas de l'écran).</li></ol>
+  <p class="msg">Santé note la mesure à l'heure de l'envoi : envoie-la le jour même.</p>`],
+  import:['Récupérer poids et pouls depuis Santé',`<p class="note" style="margin:0">Si ta balance connectée ou ta montre remplit déjà Santé, GymBro peut récupérer ton dernier poids, ta masse grasse et ton pouls au repos (mesuré par la montre) en deux touchers.</p>
+  <h3>1. Créer le raccourci (une seule fois)</h3><ol class="how">
+  <li>Ouvre <b>Raccourcis</b>, touche <b>+</b>, et renomme-le exactement ${SHOT(SC_GET)} (avec l'accent).</li>
+  <li>Action <b>Rechercher des échantillons de santé</b> (tape <b>échantillons</b>). Touche <b>Type</b> et choisis <b>Poids</b>. Touche <b>Trier par</b> : <b>Date de début</b>, <b>Ordre</b> : <b>Le plus récent en premier</b>, active <b>Limite</b> et laisse <b>1</b>.</li>
+  <li>Ajoute la même action une deuxième fois, réglée pareil, avec le type <b>Masse grasse</b>.</li>
+  <li>Ajoute-la une troisième fois avec le type <b>Fréquence cardiaque au repos</b>.</li>
+  <li>Action <b>Texte</b> (tape <b>texte</b>). Écris <b>poids=</b> puis, au-dessus du clavier, touche <b>Sélectionner une variable</b> et touche le résultat de la 1<sup>re</sup> recherche. Écris un espace et <b>graisse=</b>, puis la 2<sup>e</sup> recherche. Puis un espace, <b>pouls=</b> et la 3<sup>e</sup> recherche.</li>
+  <li>Action <b>Copier dans le presse-papiers</b> (tape <b>copier</b>). Touche <b>OK</b>.</li></ol>
+  <p class="note">Le texte doit ressembler à : <b>poids=</b>[Échantillons] <b>graisse=</b>[Échantillons] <b>pouls=</b>[Échantillons]. Si tu n'as pas de balance qui mesure la graisse, tu peux laisser cette partie de côté.</p>
+  <h3>2. Utiliser</h3><ol class="how">
+  <li>Onglet <b>Suivi</b> : touche <b>⌚ Remplir avec Apple Santé</b>. Raccourcis s'ouvre et copie tes valeurs (la première fois, touche <b>Autoriser</b> pour l'accès à Santé).</li>
+  <li>Reviens dans GymBro et touche <b>Coller les valeurs reçues de Santé</b>, puis <b>Coller</b> quand l'iPhone le propose.</li>
+  <li>Vérifie les cases remplies et touche <b>Enregistrer la mesure</b>.</li></ol>`],
+  limites:['Ce que la montre ne peut pas faire',`<ul class="wok">
+  <li><b>Pas d'application GymBro sur la montre.</b> Une page web ne peut pas s'installer sur l'Apple Watch. Il faudrait une vraie application, qui demande un compte développeur Apple payant (99 € par an).</li>
+  <li><b>Pas de comptage automatique des répétitions.</b> L'Apple Watch ne le fait pas d'elle-même ; seules des applications spécialisées (souvent payantes) l'essaient. Coche tes séries dans GymBro.</li>
+  <li><b>Le minuteur de GymBro ne vibre pas.</b> Apple interdit aux pages web de faire vibrer l'iPhone ou la montre. D'où le bip, l'écran qui reste allumé, et le raccourci <b>Repos</b> sur la montre, qui lui vibre.</li>
+  <li><b>GymBro ne lit pas Santé tout seul.</b> Apple réserve Santé aux applications installées : c'est pour ça qu'on passe par Raccourcis, qui fait le lien en un toucher.</li>
+  <li><b>Le bip ne sonne pas si l'iPhone est verrouillé.</b> Garde l'option « Écran toujours allumé » (il faut iOS 18.4 ou plus récent).</li></ul>`]
+};
+$('wCard').addEventListener('click',e=>{const b=e.target.closest('[data-guide]');if(!b)return;const g=GUIDES[b.dataset.guide];if(g)openSheet(`<h3 class="sh">${esc(g[0])}</h3>${g[1]}`)});
+
 $('sname').addEventListener('input',e=>{sess().name=e.target.value;touch()});
 $('list').addEventListener('input',e=>{
   const t=e.target,f=t.dataset.f;if(!f)return;const ex=sess().ex[+t.dataset.e];
@@ -621,10 +749,10 @@ function mFill(){
   $('mNote').value=ex?ex.note||'':'';
   $('mFormT').textContent=ex?'Mesure du '+fmtDay(mDay):'Nouvelle mesure';
   $('mSave').textContent=ex?'Mettre à jour':'Enregistrer la mesure';
-  $('mDel').hidden=!ex;
+  $('mDel').hidden=!ex;hkSendShow();
   if(ex&&MET.some(m=>m.g==='more'&&ex.v[m.k]!=null))$('mMoreD').open=true;
   if(ex&&(ex.note||MET.some(m=>m.g==='forme'&&ex.v[m.k]!=null)))$('mFormD').open=true;
-  $('mMsg').hidden=true;
+  $('mMsg').hidden=true;$('hkPaste').hidden=!hkWait();
 }
 function mRender(fill=true){
   mHead();
@@ -699,9 +827,9 @@ $('mForm').addEventListener('submit',e=>{
   e.preventDefault();
   const v={},bad=[];
   for(const m of MET){const raw=$('mf-'+m.k).value.trim();if(!raw)continue;const n=parseFloat(raw.replace(',','.'));if(!isFinite(n)||n<m.min||n>m.max){bad.push(`${m.l} (entre ${m.min} et ${m.max} ${m.u})`);continue}v[m.k]=Math.round(n*100)/100}
-  if(bad.length){$('mMsg').hidden=false;$('mMsg').textContent='Valeur à vérifier : '+bad.join(', ')+'.';return}
+  if(bad.length){mNote(true,'Valeur à vérifier : '+bad.join(', ')+'.');return}
   const onlyH=Object.keys(v).length===1&&v.h!=null&&heightAt(mDay)===v.h&&!(M.e[mDay]&&M.e[mDay].v);
-  if(!Object.keys(v).length||onlyH){$('mMsg').hidden=false;$('mMsg').textContent='Remplis au moins une valeur (par exemple ton poids).';return}
+  if(!Object.keys(v).length||onlyH){mNote(true,'Remplis au moins une valeur (par exemple ton poids).');return}
   const was=!!(M.e[mDay]&&M.e[mDay].v);
   M.e[mDay]={id:mDay,v,note:$('mNote').value.trim(),upd:0};mTouch(mDay);
   if(!M.e[mDay].note)delete M.e[mDay].note;
@@ -1185,7 +1313,7 @@ function frErr(e){const m=String((e&&(e.message||e.error_description))||e||'');
   if(/fetch|network|load failed|offline/i.test(m))return 'Pas de connexion internet. Vérifie ton réseau et réessaie.';
   return 'Erreur : '+m;
 }
-function showAuth(){document.body.classList.add('auth');$('authHead').hidden=false;$('vAuth').hidden=false;['vSession','vProg','vNut','vMes','vHist','vAcct'].forEach(x=>$(x).hidden=true);$('mHead').hidden=true;$('pHead').hidden=true;$('nHead').hidden=true;$('timer').classList.remove('on')}
+function showAuth(){document.body.classList.add('auth');$('authHead').hidden=false;$('vAuth').hidden=false;['vSession','vProg','vNut','vMes','vHist','vAcct'].forEach(x=>$(x).hidden=true);$('mHead').hidden=true;$('pHead').hidden=true;$('nHead').hidden=true;$('timer').classList.remove('on');wakeOff()}
 function hideAuth(){document.body.classList.remove('auth');$('authHead').hidden=true;$('vAuth').hidden=true;let v='s';try{v=sessionStorage.getItem('gymbro.view')||'s'}catch(e){}show(['s','p','n','m','h','a'].includes(v)?v:'s')}
 const here=()=>location.origin+location.pathname;
 $('seg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)authMode(b.dataset.m)});
