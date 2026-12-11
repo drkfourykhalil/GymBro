@@ -52,3 +52,18 @@ L'onglet Nutrition prépare les repas pour 1 semaine (par défaut), 15 jours ou 
 - « Changer » remplace un plat, « Nouveau plan » refait tout, et la liste de courses additionne les ingrédients, à cocher en magasin.
 
 Les choix et le plan sont rangés dans la table `measures` (ligne `nutrition`) : aucun nouveau SQL à lancer.
+
+## Apple Watch et Apple Santé (gratuit)
+
+Une page web ne peut ni s'installer sur l'Apple Watch, ni faire vibrer l'iPhone, ni lire Apple Santé.
+GymBro passe donc par ce qui est gratuit et déjà sur l'iPhone (onglet Compte, carte « Apple Watch et Apple Santé ») :
+
+- Minuteur de repos : 3 bips avant la fin puis un bip de départ, et écran gardé allumé sur l'onglet Séance (Wake Lock, iOS 18.4+).
+  Réglages propres au téléphone dans `localStorage` `gymbro.watch`.
+- Guides pas à pas pour créer des raccourcis iOS :
+  - « Repos 1:30 » (et autres durées) sur la montre : démarre le minuteur de la montre, qui vibre au poignet ;
+  - « GymBro vers Santé » : reçoit `{"poids":78.4,"graisse":18}` et l'écrit dans Santé (bouton dans l'onglet Suivi) ;
+  - « Santé vers GymBro » : copie `poids=… graisse=… pouls=…` ; GymBro le colle dans le formulaire de mesure.
+- Conseil : l'app Exercice de la montre (« Renforcement musculaire traditionnel ») pour le pouls et les calories.
+
+Les raccourcis sont lancés avec `shortcuts://run-shortcut?name=…&input=text&text=…`.
