@@ -24,3 +24,18 @@ mensurations (tours de taille, hanches, poitrine, bras, cuisse, mollet), pouls a
 Il calcule l'IMC, le rapport tour de taille / taille, la masse grasse et la masse maigre en kilos,
 et trace la courbe de chaque mesure sur 1 mois, 3 mois, 6 mois, 1 an ou tout, avec un objectif facultatif.
 Tant que la table `measures` n'existe pas, les mesures restent sur le téléphone et partent sur le compte dès qu'elle est créée.
+
+## Programme
+
+L'onglet Programme pose quelques questions (sexe, âge, taille, poids, objectif, préférences, lieu et matériel, niveau,
+séances par semaine, durée, douleurs, activité au quotidien, muscle prioritaire, santé) puis propose les programmes
+les plus adaptés parmi 56 programmes écrits à l'avance (`js/programmes.js`), sans IA payante.
+
+- Chaque séance est détaillée : échauffement, exercices avec séries, répétitions (ou durée), temps de repos, consignes, retour au calme.
+- La séance est adaptée à la personne : exercices remplacés en cas de douleur ou de matériel manquant, séance raccourcie si le temps manque,
+  exercice ajouté pour le muscle prioritaire, et progression semaine par semaine (avec une semaine légère toutes les 4 semaines).
+- « Faire cette séance aujourd'hui » la place dans l'onglet Séance, avec l'objectif, le minuteur de repos réglé et les derniers poids utilisés.
+- Chaque exercice a une illustration animée dessinée en SVG (`js/dessins.js`, `js/exercices.js`) : aucune image externe, aucun droit d'auteur.
+- Repères indicatifs : IMC, calories par jour (formule de Mifflin-St Jeor), protéines et eau.
+
+Le profil et le programme choisi sont rangés dans la table `measures` (ligne `programme`) : aucun nouveau SQL à lancer.
