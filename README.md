@@ -29,7 +29,9 @@ Tant que la table `measures` n'existe pas, les mesures restent sur le téléphon
 
 L'onglet Programme pose quelques questions (sexe, âge, taille, poids, objectif, préférences, lieu et matériel, niveau,
 séances par semaine, durée, douleurs, activité au quotidien, muscle prioritaire, santé) puis propose les programmes
-les plus adaptés parmi 56 programmes écrits à l'avance (`js/programmes.js`), sans IA payante.
+les plus adaptés parmi 65 programmes écrits à l'avance (`js/programmes.js`), sans IA payante.
+Ils sont rangés en 11 catégories (corps entier, haut du corps, bas du corps et fessiers, haut / bas, par groupe musculaire,
+force, perte de gras, express, forme et santé, cardio et course, dos et mobilité) et numérotés dans cet ordre.
 
 - Chaque séance est détaillée : échauffement, exercices avec séries, répétitions (ou durée), temps de repos, consignes, retour au calme.
 - La séance est adaptée à la personne : exercices remplacés en cas de douleur ou de matériel manquant, séance raccourcie si le temps manque,
