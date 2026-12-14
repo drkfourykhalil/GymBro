@@ -312,7 +312,77 @@ add('c_doux5',{n:'Cardio doux et mobilité · 5 séances',g:'dos',pl:'ext',k:'mo
     D('Marche','Doux',[x('marche',1,'30',0)]),
     D('Mobilité','Dos et hanches',[x('chat_vache',3,'10',30),x('bird_dog',3,'8',30),x('superman',2,'8',30),x('marche',1,'15',0)])]});
 
-// Numéro fixe de chaque programme (1, 2, 3…), dans l'ordre de ce fichier : ajouter les nouveaux programmes à la fin.
-P.forEach((p,i)=>{p.no=i+1});
-window.GB_PROGS=P;
+
+// ======================= CIBLÉS : HAUT DU CORPS, BAS DU CORPS, CORPS ENTIER =======================
+add('s_haut3',{n:'Haut du corps en salle · 3 séances',g:'muscle',pl:'salle',k:'muscu',lv:[2,3],d:3,min:60,w:10,cible:'haut',
+  desc:'Trois séances pour le haut du corps uniquement : pectoraux, dos, épaules, bras. À choisir si tu veux surtout développer le haut, ou si tes jambes travaillent déjà ailleurs (course, vélo, foot).',
+  days:[D('Pectoraux et dos','Pectoraux, dos',[x('dc',4,'6-8',150),x('traction',4,'6-10',120),x('dc_incline_h',3,'10',90),x('rowing_poulie',3,'10',90),x('ecarte_poulie',3,'15',60),x('face_pull',3,'15',60)]),
+    D('Épaules et bras','Épaules, biceps, triceps',[x('dm_bb',4,'6-8',150),x('tirage_vertical',3,'10',90),x('elev_lat',4,'15',45),x('curl_bb',3,'10',60),x('ext_triceps_poulie',3,'12',60),x('curl_marteau',2,'12',45),x('dips',2,'max',90)]),
+    D('Dos et pectoraux (volume)','Dos, pectoraux, abdos',[x('rowing_bb',4,'8',120),x('pec_machine',3,'12',90),x('rowing_h',3,'10',75,'10 par bras'),x('dc_h',3,'10',90),x('face_pull',3,'15',60),x('releve_jambes',3,'12',45)])]});
+add('h_haut3',{n:'Haut du corps avec haltères · 3 séances',g:'muscle',pl:'halteres',k:'muscu',lv:[1,2],d:3,min:45,w:10,cible:'haut',
+  desc:'Pectoraux, dos, épaules et bras à la maison avec une paire d\'haltères.',
+  days:[D('Séance A','Pectoraux, dos, bras',[x('dc_h',4,'10',90),x('rowing_h',4,'10',75,'10 par bras'),x('dm_h',3,'10',75),x('curl_h',3,'12',45),x('ext_triceps_h',3,'12',45)]),
+    D('Séance B','Haut des pectoraux, épaules',[x('dc_incline_h',4,'10',90),x('traction_aust',3,'max',75),x('elev_lat',4,'15',45),x('pompes',3,'max',60),x('curl_marteau',3,'12',45)]),
+    D('Séance C','Volume',[x('dc_h',3,'12',75),x('rowing_h',3,'12',60,'12 par bras'),x('dm_h',3,'12',60),x('dips_banc',3,'12',60),x('gainage',3,40,45)])]});
+add('p_haut3',{n:'Haut du corps sans matériel · 3 séances',g:'muscle',pl:'pdc',k:'muscu',lv:[1,2],d:3,min:35,w:10,cible:'haut',
+  desc:'Pompes, tractions (ou rowing sous une table), dips : tout le haut du corps au poids du corps.',
+  days:[D('Séance A','Pectoraux, dos, épaules',[x('pompes',4,'max',75,'Sur les genoux si besoin'),x('traction_aust',4,'max',75),x('pompes_pike',3,'8',75),x('dips_banc',3,'12',60),x('gainage',3,30,45)]),
+    D('Séance B','Dos et pectoraux',[x('pompes_inclinees',4,'15',60),x('traction',4,'max',90,'Si tu as une barre, sinon rowing inversé'),x('pompes_genoux',3,'12',60),x('superman',3,'12',45),x('gainage_lat',2,30,30,'Par côté')]),
+    D('Séance C','Volume',[x('pompes',3,'max',60),x('traction_aust',3,'max',60),x('pompes_pike',3,'max',75),x('dips_banc',3,'15',60),x('releve_jambes',3,'12',45)])]});
+add('s_bas3',{n:'Bas du corps en salle · 3 séances',g:'fessiers',pl:'salle',k:'muscu',lv:[2,3],d:3,min:60,w:10,cible:'bas',
+  desc:'Cuisses, fessiers et mollets : une séance avant des cuisses, une arrière des cuisses et fessiers, une en volume.',
+  days:[D('Avant des cuisses','Quadriceps, fessiers',[x('squat',4,'6-8',180),x('presse',4,'10',120),x('fentes_h',3,'10',90,'10 par jambe'),x('leg_ext',3,'15',60),x('mollets',4,'15',45)]),
+    D('Arrière des cuisses et fessiers','Ischios, fessiers, bas du dos',[x('sdt',4,'5',180),x('hip_thrust',4,'8-10',120),x('sdt_roumain',3,'10',120),x('leg_curl',3,'12',60),x('gainage',3,45,45)]),
+    D('Jambes en volume','Tout le bas du corps',[x('presse',3,'15',90),x('fentes_bulgares',3,'10',90,'10 par jambe'),x('step_up',3,'12',75,'12 par jambe'),x('leg_curl',3,'15',60),x('leg_ext',3,'15',60),x('mollets',4,'20',45)])]});
+add('h_bas3',{n:'Bas du corps avec haltères · 3 séances',g:'fessiers',pl:'halteres',k:'muscu',lv:[1,2],d:3,min:45,w:10,cible:'bas',
+  desc:'Des jambes et des fessiers plus forts à la maison, avec une paire d\'haltères.',
+  days:[D('Séance A','Cuisses',[x('goblet_squat',4,'12',90),x('sdt_roumain_h',4,'10',90),x('fentes_h',3,'10',75,'10 par jambe'),x('mollets',4,'15',45)]),
+    D('Séance B','Fessiers',[x('hip_thrust',4,'12',75,'Haltère sur les hanches'),x('fentes_bulgares',3,'10',75,'10 par jambe'),x('step_up',3,'10',60,'10 par jambe'),x('pont_1j',3,'12',45),x('gainage',3,30,30)]),
+    D('Séance C','Volume',[x('goblet_squat',3,'15',75),x('sdt_roumain_h',3,'12',75),x('fentes_h',3,'12',60,'12 par jambe'),x('chaise',3,40,45),x('mollets',4,'20',45)])]});
+add('p_bas3',{n:'Bas du corps sans matériel · 3 séances',g:'fessiers',pl:'pdc',k:'muscu',lv:[1,2],d:3,min:35,w:10,cible:'bas',
+  desc:'Squats, fentes, ponts et chaise : cuisses et fessiers sans aucun matériel.',
+  days:[D('Séance A','Cuisses et fessiers',[x('squat_pdc',4,'20',60),x('fentes',3,'12',60,'12 par jambe'),x('pont_fessier',4,'20',45),x('mollets_pdc',3,'20',45)]),
+    D('Séance B','Une jambe à la fois',[x('fentes_bulgares',4,'10',75,'10 par jambe'),x('pont_1j',3,'12',45,'Par jambe'),x('chaise',3,45,45),x('step_up',3,'12',60,'Par jambe')]),
+    D('Séance C','Explosivité',[x('squat_saute',3,'12',75),x('fentes',3,'12',60,'Par jambe'),x('pont_fessier',3,'25',45),x('mollets_pdc',3,'25',30),x('gainage',3,30,30)])]});
+add('s_ce4',{n:'Corps entier en salle · 4 séances',g:'muscle',pl:'salle',k:'muscu',lv:[2,3],d:4,min:60,w:12,cible:'entier',
+  desc:'Tout le corps à chaque séance, quatre fois par semaine, avec des exercices différents chaque jour.',
+  days:[D('Séance A','Squat et développé couché',[x('squat',4,'6-8',150),x('dc',4,'6-8',150),x('rowing_bb',3,'8',120),x('elev_lat',3,'15',45),x('gainage',3,45,45)]),
+    D('Séance B','Soulevé de terre et épaules',[x('sdt',3,'5',180),x('dm_bb',3,'8',120),x('traction',3,'max',120),x('fentes_h',3,'10',90,'10 par jambe'),x('curl_bb',2,'12',60)]),
+    D('Séance C','Machines et haltères',[x('presse',3,'12',90),x('dc_incline_h',3,'10',90),x('tirage_vertical',3,'12',75),x('hip_thrust',3,'10',90),x('ext_triceps_poulie',2,'12',45)]),
+    D('Séance D','Volume léger',[x('goblet_squat',3,'12',75),x('pec_machine',3,'12',75),x('rowing_poulie',3,'12',75),x('leg_curl',3,'12',60),x('face_pull',3,'15',45),x('releve_jambes',3,'12',45)])]});
+add('h_ce4',{n:'Corps entier avec haltères · 4 séances',g:'muscle',pl:'halteres',k:'muscu',lv:[2],d:4,min:45,w:12,cible:'entier',
+  desc:'Quatre séances complètes à la maison, toutes différentes, avec des haltères.',
+  days:[D('Séance A','Tout le corps',[x('goblet_squat',4,'10',90),x('dc_h',4,'10',90),x('rowing_h',3,'10',75,'10 par bras'),x('elev_lat',3,'15',45)]),
+    D('Séance B','Tout le corps',[x('sdt_roumain_h',4,'10',90),x('dm_h',3,'10',75),x('traction_aust',3,'max',75),x('fentes_h',3,'10',75,'10 par jambe')]),
+    D('Séance C','Tout le corps',[x('fentes_bulgares',3,'10',75,'10 par jambe'),x('dc_incline_h',3,'10',75),x('rowing_h',3,'12',60,'12 par bras'),x('curl_h',3,'12',45),x('gainage',3,40,30)]),
+    D('Séance D','Tout le corps',[x('hip_thrust',4,'12',75),x('pompes',3,'max',60),x('step_up',3,'10',60,'10 par jambe'),x('ext_triceps_h',3,'12',45),x('crunch',3,'15',30)])]});
+add('p_ce4',{n:'Corps entier sans matériel · 4 séances',g:'muscle',pl:'pdc',k:'muscu',lv:[1,2],d:4,min:30,w:10,cible:'entier',
+  desc:'Quatre séances courtes et complètes au poids du corps, chacune différente.',
+  days:[D('Séance A','Tout le corps',[x('squat_pdc',3,'15',60),x('pompes_genoux',3,'10',60),x('traction_aust',3,'8',60),x('pont_fessier',3,'15',45),x('gainage',3,30,30)]),
+    D('Séance B','Tout le corps',[x('fentes',3,'10',60,'10 par jambe'),x('pompes_inclinees',3,'12',60),x('superman',3,'12',45),x('mollets_pdc',3,'20',30),x('dead_bug',3,'10',30)]),
+    D('Séance C','Tout le corps',[x('step_up',3,'10',60,'10 par jambe'),x('pompes',3,'max',60),x('dips_banc',3,'10',60),x('chaise',3,30,45),x('crunch',3,'15',30)]),
+    D('Séance D','Tout le corps',[x('fentes_bulgares',3,'8',60,'8 par jambe'),x('pompes_pike',3,'6',60),x('traction_aust',3,'max',60),x('pont_1j',3,'10',45),x('gainage_lat',2,25,30,'Par côté')])]});
+
+// ======================= CATÉGORIES =======================
+// Les programmes sont rangés par catégorie, puis numérotés dans cet ordre (1, 2, 3…).
+const CATS=[
+  {id:'entier',n:'Corps entier',d:'Tout le corps à chaque séance. Le meilleur choix pour débuter et pour progresser partout.',
+    ids:['s_fb_deb2','s_fb_deb3','s_fb_int3','s_ce4','h_fb2','h_fb3','h_ce4','p_deb2','p_deb3','p_int3','p_ce4']},
+  {id:'haut',n:'Haut du corps',d:'Pectoraux, dos, épaules et bras uniquement.',ids:['s_haut3','h_haut3','p_haut3']},
+  {id:'bas',n:'Bas du corps et fessiers',d:'Cuisses, fessiers et mollets.',ids:['s_bas3','h_bas3','p_bas3','s_fess3','s_fess4','h_fess3','p_fess3']},
+  {id:'hb',n:'Haut / bas en alternance',d:'Une séance pour le haut, une pour le bas, en alternant.',ids:['s_hb4','s_hbppl5','h_hb4','p_hb4']},
+  {id:'split',n:'Par groupe musculaire',d:'Pour les confirmés : chaque séance cible un groupe de muscles (poussée, tirage, jambes, ou un muscle par jour).',ids:['s_ppl3','s_ppl6','s_split5','h_ppl3','p_av5']},
+  {id:'force',n:'Force',d:'Devenir plus fort : charges lourdes, peu de répétitions.',ids:['s_force3','s_force4','s_powerb4','s_force3av','h_force4','p_force4']},
+  {id:'gras',n:'Perte de gras',d:'Circuits, musculation et cardio pour brûler du gras en gardant ses muscles.',ids:['s_seche_deb3','s_seche_hb4','s_seche_av5','s_recompo3','h_seche3','h_seche4','p_hiit3','p_seche5']},
+  {id:'express',n:'Express (30 minutes ou moins)',d:'Des séances courtes pour les emplois du temps chargés.',ids:['s_express3','h_express4','p_express4']},
+  {id:'sante',n:'Forme, santé et reprise',d:'Reprendre en douceur, rester en forme, bien vieillir.',ids:['s_forme2','s_forme3','s_douce2','s_hybride5','h_forme3','p_senior3']},
+  {id:'cardio',n:'Cardio et course',d:'Endurance, course, marche, vélo et fractionné.',ids:['s_cardio3','s_cardio4','c_5k','c_10k','c_marche3','c_marche5','c_velo3','c_hiit3','c_mix4','c_hybride4']},
+  {id:'dos',n:'Dos et mobilité',d:'Soulager et protéger le dos, bouger en douceur.',ids:['p_dos3','c_doux5']}
+];
+const byId=Object.fromEntries(P.map(p=>[p.id,p])),ORD=[];
+for(const c of CATS)for(const id of c.ids){const p=byId[id];if(p&&!p.cat){p.cat=c.id;ORD.push(p)}}
+for(const p of P)if(!p.cat){p.cat='entier';ORD.push(p)} // sécurité : un programme oublié va dans « Corps entier »
+ORD.forEach((p,i)=>{p.no=i+1});
+window.GB_PROGS=ORD;
+window.GB_CATS=CATS.map(({id,n,d})=>({id,n,d}));
 })();

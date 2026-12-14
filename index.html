@@ -225,6 +225,7 @@ details.more summary{min-height:44px;display:flex;align-items:center;font-weight
 .pcard button{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
 .pcard b{display:block;font:700 21px/1.15 "Barlow Condensed",sans-serif;margin:2px 0}
 .pcard small{display:block;color:var(--mut);font-size:14px}
+.pcat .pcard button{background:var(--field)}
 .pm.off{background:var(--field);color:var(--mut)}
 .pm{display:inline-block;margin-top:6px;background:color-mix(in srgb,var(--blue) 14%,var(--field));color:var(--blue);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .qg{margin-top:4px}
@@ -846,6 +847,7 @@ addEventListener('resize',()=>{if(view==='m')drawChart()});
 // Le profil et le programme choisi sont rangés avec les mesures (ligne 'programme') : {id:'programme', f:{réponses}, pid, start:'AAAA-MM-JJ', upd}.
 const EX=window.GB_EX||{},PROGS=window.GB_PROGS||[],DRAW=window.GB_DRAW;
 const PK=Object.fromEntries(PROGS.map(p=>[p.id,p]));
+const CATS=window.GB_CATS||[],CAT_N=Object.fromEntries(CATS.map(c=>[c.id,c.n]));
 const G_L={muscle:'Prendre du muscle',gras:'Perdre du gras',force:'Devenir plus fort',forme:'Remise en forme et santé',fessiers:'Fessiers et jambes',cardio:'Endurance et cardio',dos:'Soulager mon dos, mobilité'};
 const PL_L={salle:'Salle de sport',halteres:'Maison avec haltères',pdc:'Maison sans matériel',ext:'Dehors'};
 const LV_L={1:'Débutant',2:'Intermédiaire',3:'Avancé'};
@@ -884,6 +886,8 @@ function pScore(p,f){
   s-=Math.abs(p.min-f.min)/15*5;if(p.min>f.min+20)s-=10;
   const inj=f.inj||[];
   if(inj.includes('dos')&&p.g==='dos')s+=15;
+  if(p.cible==='haut')s+=['pec','dos','epa','bras'].includes(f.pri)?15:-15;
+  if(p.cible==='bas')s+=f.pri==='fes'?10:0;
   if(inj.includes('genou')&&(p.k==='hiit'||/^c_(5k|10k|hiit)$/.test(p.id)))s-=15;
   if(+f.age>=60||+f.med){if(p.k==='hiit')s-=25;if(['s_douce2','p_senior3','c_marche5','c_doux5','s_forme2'].includes(p.id))s+=18;if(p.lv[0]===3)s-=15}
   return s;
@@ -1009,7 +1013,7 @@ function qHTML(f){
   </form>`;
 }
 function progMeta(p){return `${p.d} séances / semaine · ${p.min} min · ${p.w} semaines · ${p.lv.map(l=>LV_L[l]).join(' ou ')}`}
-function progCard(p,extra){return `<li class="pcard"><button type="button" data-see="${esc(p.id)}"><span class="pk">Programme ${p.no} · ${esc(PL_L[p.pl])} · ${esc(G_L[p.g])}</span><b>${esc(p.n)}</b><small>${esc(progMeta(p))}</small>${extra||''}</button></li>`}
+function progCard(p,extra){return `<li class="pcard"><button type="button" data-see="${esc(p.id)}"><span class="pk">Programme ${p.no} · ${esc(CAT_N[p.cat]||'')} · ${esc(PL_L[p.pl])}</span><b>${esc(p.n)}</b><small>${esc(progMeta(p))}</small>${extra||''}</button></li>`}
 function pRender(){
   const f=pProf(),p=pCur(),box=$('vProg');
   $('ph1').textContent=p?`${Math.min(pWeek(),p.w)}/${p.w}`:'–';$('ph2').textContent=p?String(pDone().length):'–';$('ph3').textContent=p?p.d+' / sem.':'–';
@@ -1029,14 +1033,15 @@ function pRender(){
     box.innerHTML=med+`<h2 style="margin-top:14px">${p?'Changer de programme':'Mes programmes conseillés'}</h2><p class="note" style="margin-top:0">Choisis celui qui te plaît le plus. Touche un programme pour voir toutes ses séances.</p>
       <ul class="plist2">${top.map((r,i)=>progCard(r.p,`<span class="pm">${i===0?'Le plus adapté · ':''}${pct(r.s)} % adapté</span>`)).join('')}</ul>
       <details class="more"><summary>Voir les ${R.length} programmes possibles pour toi</summary><ul class="plist2">${R.slice(3).map(r=>progCard(r.p,`<span class="pm">${pct(r.s)} % adapté</span>`)).join('')}</ul></details>
-      <details class="more"><summary>Voir les ${PROGS.length} programmes, par numéro</summary><ul class="plist2">${PROGS.map(q=>{const r=R.find(x=>x.p===q);return progCard(q,r?`<span class="pm">${pct(r.s)} % adapté</span>`:'<span class="pm off">Demande un autre matériel</span>')}).join('')}</ul></details>
+      <h2>Tous les programmes, par catégorie</h2><p class="note" style="margin-top:0">${PROGS.length} programmes rangés en ${CATS.length} catégories. Touche une catégorie pour l'ouvrir.</p>
+      ${CATS.map(c=>{const L=PROGS.filter(q=>q.cat===c.id);return `<details class="pday pcat"><summary><span><b>${esc(c.n)}</b><small>${L.length} programmes · n° ${L[0].no} à ${L[L.length-1].no}</small></span></summary><p class="note" style="margin:0 0 4px">${esc(c.d)}</p><ul class="plist2">${L.map(q=>{const r=R.find(x=>x.p===q);return progCard(q,r?`<span class="pm">${pct(r.s)} % adapté</span>`:'<span class="pm off">Demande un autre matériel</span>')}).join('')}</ul></details>`}).join('')}
       ${p?'<button class="btn wide" type="button" id="pBack">Garder mon programme actuel</button>':''}`+prof+needs;
     return;
   }
   const w=Math.min(pWeek(),p.w),wi=weekInfo(p,w),nx=pNext(),days=(p.wk?p.wk(w):p.days);
   const over=pWeek()>p.w;
   box.innerHTML=med+`<section class="card">
-      <span class="pk">Programme ${p.no} · ${esc(PL_L[p.pl])} · ${esc(G_L[p.g])}</span>
+      <span class="pk">Programme ${p.no} · ${esc(CAT_N[p.cat]||'')} · ${esc(PL_L[p.pl])}</span>
       <p style="margin:6px 0 0">${esc(p.desc)}</p>
       <p class="note sample">${over?'Programme terminé, bravo ! Recommence-le avec des charges plus lourdes, ou choisis-en un nouveau.':`<b>Semaine ${w} sur ${p.w} · ${esc(wi.t)}.</b> ${esc(wi.note)}`}</p>
       <button class="btn main wide" type="button" data-go="${nx}">Commencer ${esc(days[nx%days.length].n)} aujourd'hui</button>
@@ -1049,7 +1054,7 @@ function pRender(){
 }
 function pPreview(id){
   const p=PK[id],f=pProf()||{};if(!p)return;const days=p.wk?p.wk(1):p.days;
-  openSheet(`<span class="pk">Programme ${p.no} sur ${PROGS.length} · ${esc(PL_L[p.pl])} · ${esc(G_L[p.g])}</span><h3 class="sh">${esc(p.n)}</h3><p class="note" style="margin:0">${esc(progMeta(p))}</p><p>${esc(p.desc)}</p>
+  openSheet(`<span class="pk">Programme ${p.no} sur ${PROGS.length} · ${esc(CAT_N[p.cat]||'')} · ${esc(PL_L[p.pl])}</span><h3 class="sh">${esc(p.n)}</h3><p class="note" style="margin:0">${esc(progMeta(p))}</p><p>${esc(p.desc)}</p>
     <button class="btn main wide" type="button" data-pick="${esc(p.id)}">Choisir ce programme</button>
     <h3 style="margin-top:18px">Les séances (semaine 1, adaptées à ton profil)</h3>
     ${days.map((d,i)=>dayHTML(p,buildDay(p,i,1,f),i,f,false)).join('')}
